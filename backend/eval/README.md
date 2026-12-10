@@ -30,5 +30,19 @@ Canonical 8 categories:
 ```powershell
 cd backend
 python eval/prepare_eval_data.py
-python eval/evaluate.py --split test
+python eval/evaluate.py --split test --cv
 ```
+
+## Regenerating & Comparing Text Embeddings
+
+To regenerate `backend/app/models_ml/clip_text_embeddings.npy` from `backend/ml/clip_prompts.json` and compare old vs. new embeddings on the test split:
+
+```powershell
+cd backend
+pip install -r requirements-ml.txt
+Copy-Item app/models_ml/clip_text_embeddings.npy app/models_ml/clip_text_embeddings_old.npy
+python ml/export_text_embeddings.py
+python eval/evaluate.py --split test --text-embeddings app/models_ml/clip_text_embeddings_old.npy --tag old_embeddings
+python eval/evaluate.py --split test --text-embeddings app/models_ml/clip_text_embeddings.npy --tag new_embeddings
+```
+

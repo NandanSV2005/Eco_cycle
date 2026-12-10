@@ -1,0 +1,128 @@
+[
+  {
+    "threshold": 0.18,
+    "val_answered_acc": 0.9756,
+    "val_coverage": 0.8367,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.874,
+      0.9957
+    ],
+    "cov_ci": [
+      0.7096,
+      0.9149
+    ]
+  },
+  {
+    "threshold": 0.22,
+    "val_answered_acc": 0.9756,
+    "val_coverage": 0.8367,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.874,
+      0.9957
+    ],
+    "cov_ci": [
+      0.7096,
+      0.9149
+    ]
+  },
+  {
+    "threshold": 0.25,
+    "val_answered_acc": 0.9756,
+    "val_coverage": 0.8367,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.874,
+      0.9957
+    ],
+    "cov_ci": [
+      0.7096,
+      0.9149
+    ]
+  },
+  {
+    "threshold": 0.28,
+    "val_answered_acc": 0.9756,
+    "val_coverage": 0.8367,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.874,
+      0.9957
+    ],
+    "cov_ci": [
+      0.7096,
+      0.9149
+    ]
+  },
+  {
+    "threshold": 0.3,
+    "val_answered_acc": 0.9756,
+    "val_coverage": 0.8367,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.874,
+      0.9957
+    ],
+    "cov_ci": [
+      0.7096,
+      0.9149
+    ]
+  },
+  {
+    "threshold": 0.32,
+    "val_answered_acc": 1.0,
+    "val_coverage": 0.8163,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.9124,
+      1.0
+    ],
+    "cov_ci": [
+      0.6864,
+      0.9002
+    ]
+  },
+  {
+    "threshold": 0.35,
+    "val_answered_acc": 1.0,
+    "val_coverage": 0.8163,
+    "val_e2e_acc": 0.8163,
+    "ans_ci": [
+      0.9124,
+      1.0
+    ],
+    "cov_ci": [
+      0.6864,
+      0.9002
+    ]
+  },
+  {
+    "threshold": 0.38,
+    "val_answered_acc": 1.0,
+    "val_coverage": 0.7959,
+    "val_e2e_acc": 0.7959,
+    "ans_ci": [
+      0.9103,
+      1.0
+    ],
+    "cov_ci": [
+      0.6636,
+      0.8852
+    ]
+  },
+  {
+    "threshold": 0.42,
+    "val_answered_acc": 1.0,
+    "val_coverage": 0.7959,
+    "val_e2e_acc": 0.7959,
+    "ans_ci": [
+      0.9103,
+      1.0
+    ],
+    "cov_ci": [
+      0.6636,
+      0.8852
+    ]
+  }
+]

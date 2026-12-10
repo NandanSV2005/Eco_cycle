@@ -152,7 +152,8 @@ def test_multicrop_disagreement_detection():
 def test_leakage_assertion_blocks_real_world_test():
     from ml.train_linear_probe import assert_no_real_world_leakage
 
-    rw_dir = Path(__file__).resolve().parent.parent / "eval" / "eval_data" / "real_world_test"
-    if rw_dir.exists():
-        with pytest.raises(AssertionError, match="leakage"):
-            assert_no_real_world_leakage([rw_dir])
+    for name in ("dev_fixtures_test", "real_photos_test"):
+        protected_dir = Path(__file__).resolve().parent.parent / "eval" / "eval_data" / name
+        if protected_dir.exists():
+            with pytest.raises(AssertionError, match="leakage"):
+                assert_no_real_world_leakage([protected_dir])

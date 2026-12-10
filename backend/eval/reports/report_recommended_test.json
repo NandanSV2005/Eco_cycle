@@ -1,0 +1,118 @@
+{
+  "tag": "recommended_test",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\test",
+  "total_samples": 47,
+  "answered_samples": 38,
+  "answered_correct": 35,
+  "e2e_accuracy": 0.7447,
+  "e2e_accuracy_wilson_95_ci": [
+    0.6049,
+    0.8475
+  ],
+  "coverage": 0.8085,
+  "coverage_wilson_95_ci": [
+    0.6746,
+    0.8958
+  ],
+  "answered_accuracy": 0.9211,
+  "answered_accuracy_wilson_95_ci": [
+    0.792,
+    0.9728
+  ],
+  "mean_latency_ms": 289.74,
+  "p95_latency_ms": 417.88,
+  "per_class": {
+    "Organic": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 7,
+      "total_support": 8,
+      "rejection_rate": 0.125
+    },
+    "Plastic": {
+      "precision_answered": 0.8333,
+      "recall_answered": 1.0,
+      "f1_answered": 0.9091,
+      "answered_support": 5,
+      "total_support": 5,
+      "rejection_rate": 0.0
+    },
+    "Paper": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 11,
+      "total_support": 12,
+      "rejection_rate": 0.0833
+    },
+    "Glass": {
+      "precision_answered": 1.0,
+      "recall_answered": 0.5,
+      "f1_answered": 0.6667,
+      "answered_support": 2,
+      "total_support": 5,
+      "rejection_rate": 0.6
+    },
+    "Metal": {
+      "precision_answered": 0.6,
+      "recall_answered": 1.0,
+      "f1_answered": 0.75,
+      "answered_support": 3,
+      "total_support": 4,
+      "rejection_rate": 0.25
+    },
+    "E-Waste": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 6,
+      "total_support": 6,
+      "rejection_rate": 0.0
+    },
+    "Hazardous": {
+      "precision_answered": 1.0,
+      "recall_answered": 0.5,
+      "f1_answered": 0.6667,
+      "answered_support": 4,
+      "total_support": 6,
+      "rejection_rate": 0.3333
+    },
+    "Other": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 1,
+      "rejection_rate": 1.0
+    }
+  },
+  "top_20_confident_errors": [
+    {
+      "file": "Glass\\trashbox_glass_glass 100.jpg",
+      "expected": "Glass",
+      "predicted": "Plastic",
+      "confidence": 0.6192,
+      "fine_class": "plastic_bottle_pet",
+      "decision_status": "verified"
+    },
+    {
+      "file": "Hazardous\\trashbox_metal_spray_cans 0.jpg",
+      "expected": "Hazardous",
+      "predicted": "Metal",
+      "confidence": 0.6034,
+      "fine_class": "aluminium_can",
+      "decision_status": "verified"
+    },
+    {
+      "file": "Hazardous\\trashbox_metal_spray_cans 10.jpg",
+      "expected": "Hazardous",
+      "predicted": "Metal",
+      "confidence": 0.3586,
+      "fine_class": "aluminium_can",
+      "decision_status": "verified"
+    }
+  ],
+  "cv_5fold": null,
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_recommended_test.png"
+}

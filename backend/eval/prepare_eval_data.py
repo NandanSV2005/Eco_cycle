@@ -23,7 +23,8 @@ from PIL import Image, ImageOps
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 EVAL_DIR = Path(__file__).resolve().parent
 EVAL_DATA_DIR = EVAL_DIR / "eval_data"
-REAL_WORLD_TEST_DIR = EVAL_DATA_DIR / "real_world_test"
+DEV_FIXTURES_TEST_DIR = EVAL_DATA_DIR / "dev_fixtures_test"
+REAL_PHOTOS_TEST_DIR = EVAL_DATA_DIR / "real_photos_test"
 CUSTOM_PHOTOS_DIR = EVAL_DIR / "custom_photos"
 
 CATEGORIES = ["Organic", "Plastic", "Paper", "Glass", "Metal", "E-Waste", "Hazardous", "Other"]
@@ -201,16 +202,20 @@ def collect_food101(cache_dir: Path, food_limit: int = 30) -> Dict[str, List[Pat
     return collected
 
 
-def collect_frozen_real_world() -> Dict[str, Tuple[List[Path], str]]:
-    """Collect the 9 fixtures + user phone photos for frozen real_world_test ONLY."""
-    real_world: Dict[str, List[Tuple[Path, str]]] = defaultdict(list)
-
+def collect_dev_fixtures() -> Dict[str, List[Path]]:
+    """Collect the 9 repo fixture images for dev_fixtures_test ONLY (dev fixtures, n=9)."""
+    dev_fixtures: Dict[str, List[Path]] = defaultdict(list)
     fixtures_dir = BACKEND_DIR / "tests" / "fixtures" / "images"
     for fname, cat in FIXTURE_MAP.items():
         p = fixtures_dir / fname
         if p.exists():
-            real_world[cat].append((p, "fixture"))
+            dev_fixtures[cat].append(p)
+    return dev_fixtures
 
+
+def collect_real_photos() -> Dict[str, List[Path]]:
+    """Collect user phone photos from eval/custom_photos/<Category>/ for frozen real_photos_test ONLY."""
+    real_photos: Dict[str, List[Path]] = defaultdict(list)
     if CUSTOM_PHOTOS_DIR.exists():
         for cat in CATEGORIES:
             cdir = CUSTOM_PHOTOS_DIR / cat
@@ -218,21 +223,21 @@ def collect_frozen_real_world() -> Dict[str, Tuple[List[Path], str]]:
                 continue
             for img in sorted(cdir.iterdir()):
                 if img.suffix.lower() in IMAGE_EXTS:
-                    real_world[cat].append((img, "custom_phone"))
-
-    return real_world
+                    real_photos[cat].append(img)
+    return real_photos
 
 
 def build_splits(
     public_by_cat: Dict[str, List[Path]],
-    real_world_by_cat: Dict[str, List[Tuple[Path, str]]],
+    dev_fixtures_by_cat: Dict[str, List[Path]],
+    real_photos_by_cat: Dict[str, List[Path]],
     output_dir: Path,
     seed: int = 42,
     train_ratio: float = 0.6,
     val_ratio: float = 0.2,
 ) -> Dict:
     rng = random.Random(seed)
-    for split in ("train", "val", "test", "real_world_test"):
+    for split in ("train", "val", "test", "dev_fixtures_test", "real_photos_test"):
         split_dir = output_dir / split
         if split_dir.exists():
             shutil.rmtree(split_dir)
@@ -242,39 +247,60 @@ def build_splits(
     # Deduplicate public images first
     cleaned_public, dedup_stats = deduplicate_images(public_by_cat)
 
-    # Track hashes of frozen real_world_test so no public image duplicates them
-    rw_hashes: Set[int] = set()
-    rw_shas: Set[str] = set()
-    rw_counts: Dict[str, int] = {}
-    rw_manifest: List[Dict[str, str]] = []
+    # Track hashes of dev_fixtures_test and real_photos_test so no public image duplicates them
+    protected_hashes: Set[int] = set()
+    protected_shas: Set[str] = set()
+    dev_counts: Dict[str, int] = {}
+    rp_counts: Dict[str, int] = {}
+    dev_manifest: List[Dict[str, str]] = []
+    rp_manifest: List[Dict[str, str]] = []
 
     for cat in CATEGORIES:
         cnt = 0
-        for src, origin in real_world_by_cat.get(cat, []):
+        for src in dev_fixtures_by_cat.get(cat, []):
             sha = hashlib.sha256(src.read_bytes()).hexdigest()
             dh = compute_dhash(src)
-            if sha in rw_shas:
+            if sha in protected_shas:
                 continue
-            rw_shas.add(sha)
-            rw_hashes.add(dh)
-            dst = output_dir / "real_world_test" / cat / f"{origin}_{src.name}"
+            protected_shas.add(sha)
+            protected_hashes.add(dh)
+            dst = output_dir / "dev_fixtures_test" / cat / f"fixture_{src.name}"
             shutil.copy2(src, dst)
             cnt += 1
-            rw_manifest.append({"category": cat, "origin": origin, "file": str(dst.relative_to(output_dir))})
-        rw_counts[cat] = cnt
+            dev_manifest.append({"category": cat, "origin": "dev_fixture", "file": str(dst.relative_to(output_dir))})
+        dev_counts[cat] = cnt
 
-    stats: Dict[str, Dict[str, int]] = {"train": {}, "val": {}, "test": {}, "real_world_test": rw_counts}
+        rp_cnt = 0
+        for src in real_photos_by_cat.get(cat, []):
+            sha = hashlib.sha256(src.read_bytes()).hexdigest()
+            dh = compute_dhash(src)
+            if sha in protected_shas:
+                continue
+            protected_shas.add(sha)
+            protected_hashes.add(dh)
+            dst = output_dir / "real_photos_test" / cat / f"phone_{src.name}"
+            shutil.copy2(src, dst)
+            rp_cnt += 1
+            rp_manifest.append({"category": cat, "origin": "custom_phone", "file": str(dst.relative_to(output_dir))})
+        rp_counts[cat] = rp_cnt
+
+    stats: Dict[str, Dict[str, int]] = {
+        "train": {},
+        "val": {},
+        "test": {},
+        "dev_fixtures_test": dev_counts,
+        "real_photos_test": rp_counts,
+    }
     manifest: List[Dict[str, str]] = []
 
     for cat in CATEGORIES:
-        # Exclude any public image that is an exact/near-duplicate of real_world_test
         files = []
         for f in cleaned_public.get(cat, []):
             if f.name.startswith("fixture_") or f.name.startswith("custom_"):
                 continue
             sha = hashlib.sha256(f.read_bytes()).hexdigest()
             dh = compute_dhash(f)
-            if sha in rw_shas or any(hamming_distance(dh, rwh) <= 4 for rwh in rw_hashes):
+            if sha in protected_shas or any(hamming_distance(dh, rwh) <= 4 for rwh in protected_hashes):
                 dedup_stats["near_dups_removed"] += 1
                 continue
             files.append(f)
@@ -316,7 +342,8 @@ def build_splits(
                 "deduplication": dedup_stats,
                 "stats": stats,
                 "public_samples": manifest,
-                "real_world_test_samples": rw_manifest,
+                "dev_fixtures_test_samples": dev_manifest,
+                "real_photos_test_samples": rp_manifest,
             },
             indent=2,
         ),
@@ -326,7 +353,7 @@ def build_splits(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare deduplicated eval_data splits + frozen real_world_test")
+    parser = argparse.ArgumentParser(description="Prepare deduplicated eval_data splits + dev_fixtures_test + real_photos_test")
     parser.add_argument("--trashbox-per-folder", type=int, default=30)
     parser.add_argument("--food-limit", type=int, default=35)
     parser.add_argument("--skip-download", action="store_true")
@@ -353,13 +380,14 @@ def main() -> None:
                     if img.suffix.lower() in IMAGE_EXTS and not img.name.startswith(("fixture_", "custom_")):
                         public_by_cat[cat].append(img)
 
-    real_world = collect_frozen_real_world()
-    res = build_splits(public_by_cat, real_world, EVAL_DATA_DIR)
+    dev_fixtures = collect_dev_fixtures()
+    real_photos = collect_real_photos()
+    res = build_splits(public_by_cat, dev_fixtures, real_photos, EVAL_DATA_DIR)
     print("Deduplication summary:", res["dedup"])
     print("Dataset split summary:")
-    for sp in ("train", "val", "test", "real_world_test"):
+    for sp in ("train", "val", "test", "dev_fixtures_test", "real_photos_test"):
         total = sum(res["stats"][sp].values())
-        print(f"  {sp:<16} ({total:>3} total): {res['stats'][sp]}")
+        print(f"  {sp:<18} ({total:>3} total): {res['stats'][sp]}")
 
 
 if __name__ == "__main__":

@@ -87,6 +87,7 @@ class Settings(BaseSettings):
     CLIP_LINEAR_PROBE_FILENAME: str = "clip_linear_probe.npz"
     CLIP_CONFIDENCE_THRESHOLD: float = 0.42
     CLIP_ENABLE_TTA: bool = True
+    CLIP_ENABLE_MULTICROP: bool = False
     GEMINI_API_KEY: Optional[str] = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_TIMEOUT_SECONDS: float = 25.0

@@ -51,26 +51,25 @@ def _collect_hashes(directory: Path) -> Set[str]:
 
 
 def assert_no_real_world_leakage(dirs_to_check: List[Optional[Path]]) -> None:
-    """Enforce that frozen real_world_test and fixture images are never used in training or validation."""
-    rw_dir = (BACKEND_DIR / "eval" / "eval_data" / "real_world_test").resolve()
+    """Enforce that dev_fixtures_test, real_photos_test, and fixtures are never used in train or val."""
+    dev_dir = (BACKEND_DIR / "eval" / "eval_data" / "dev_fixtures_test").resolve()
+    rp_dir = (BACKEND_DIR / "eval" / "eval_data" / "real_photos_test").resolve()
     fixtures_dir = (BACKEND_DIR / "tests" / "fixtures" / "images").resolve()
-    protected_hashes = _collect_hashes(rw_dir) | _collect_hashes(fixtures_dir)
+    protected_hashes = _collect_hashes(dev_dir) | _collect_hashes(rp_dir) | _collect_hashes(fixtures_dir)
 
     for d in dirs_to_check:
         if d is None or not d.exists():
             continue
         resolved = d.resolve()
-        assert resolved != rw_dir and rw_dir not in resolved.parents, (
-            f"Data leakage detected: {resolved} overlaps frozen real_world_test!"
-        )
-        assert resolved != fixtures_dir and fixtures_dir not in resolved.parents, (
-            f"Data leakage detected: {resolved} overlaps tests/fixtures/images!"
-        )
+        for protected in (dev_dir, rp_dir, fixtures_dir):
+            assert resolved != protected and protected not in resolved.parents, (
+                f"Data leakage detected: {resolved} overlaps protected split {protected.name}!"
+            )
         for p in resolved.rglob("*"):
             if p.is_file() and p.suffix.lower() in IMAGE_EXTS:
                 sha = hashlib.sha256(p.read_bytes()).hexdigest()
                 assert sha not in protected_hashes, (
-                    f"Data leakage detected: {p} matches a frozen real_world_test/fixture image hash!"
+                    f"Data leakage detected: {p} matches a frozen/fixture image hash!"
                 )
 
 
@@ -106,6 +105,7 @@ def load_embeddings_for_dir(
     root_dir: Path,
     extra_dir: Optional[Path] = None,
     augment: bool = False,
+    use_hard_neg: bool = True,
     seed: int = 42,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str]]:
     embs: List[np.ndarray] = []
@@ -127,7 +127,7 @@ def load_embeddings_for_dir(
                 if p.suffix.lower() not in IMAGE_EXTS:
                     continue
                 try:
-                    is_hard = any(kw in p.name.lower() for kw in HARD_KEYWORDS)
+                    is_hard = use_hard_neg and any(kw in p.name.lower() for kw in HARD_KEYWORDS)
                     base_w = 1.4 if is_hard else 1.0
 
                     # Original (with TTA)
@@ -218,6 +218,7 @@ def train_and_calibrate(
     extra_train_dir: Optional[Path] = None,
     version_tag: Optional[str] = None,
     augment_train: bool = True,
+    use_hard_neg: bool = True,
 ) -> Dict:
     assert_no_real_world_leakage([train_dir, val_dir, extra_train_dir])
 
@@ -225,9 +226,9 @@ def train_and_calibrate(
     clf.probe_blend_weight = 0.0
     clf.temperature = 1.0
 
-    print(f"Extracting train embeddings from {train_dir} (augment={augment_train})...")
+    print(f"Extracting train embeddings from {train_dir} (augment={augment_train}, hard_neg={use_hard_neg})...")
     X_train, y_train, w_train, _ = load_embeddings_for_dir(
-        clf, train_dir, extra_dir=extra_train_dir, augment=augment_train
+        clf, train_dir, extra_dir=extra_train_dir, augment=augment_train, use_hard_neg=use_hard_neg
     )
     print(f"Extracting val embeddings from {val_dir} (clean, no augmentation)...")
     X_val, y_val, _, _ = load_embeddings_for_dir(clf, val_dir, augment=False)
@@ -260,26 +261,27 @@ def train_and_calibrate(
     assert best_model is not None
 
     # 2. Hard-negative mining pass on training set: upweight misclassified or low-margin train items
-    train_probs = best_model.predict_proba(X_train)
-    cls_to_col = {int(c): idx for idx, c in enumerate(best_model.classes_)}
-    hard_weights = w_train.copy()
     hard_mined_count = 0
-    for i, yt in enumerate(y_train):
-        col = cls_to_col.get(int(yt))
-        p_true = float(train_probs[i, col]) if col is not None else 0.0
-        if p_true < 0.55:
-            hard_weights[i] *= 1.5
-            hard_mined_count += 1
+    if use_hard_neg:
+        train_probs = best_model.predict_proba(X_train)
+        cls_to_col = {int(c): idx for idx, c in enumerate(best_model.classes_)}
+        hard_weights = w_train.copy()
+        for i, yt in enumerate(y_train):
+            col = cls_to_col.get(int(yt))
+            p_true = float(train_probs[i, col]) if col is not None else 0.0
+            if p_true < 0.55:
+                hard_weights[i] *= 1.5
+                hard_mined_count += 1
 
-    lr_refined = LogisticRegression(
-        C=best_c,
-        max_iter=2000,
-        class_weight="balanced",
-        random_state=42,
-    )
-    lr_refined.fit(X_train, y_train, sample_weight=hard_weights)
-    if float(np.mean(lr_refined.predict(X_val) == y_val)) >= float(np.mean(best_model.predict(X_val) == y_val)):
-        best_model = lr_refined
+        lr_refined = LogisticRegression(
+            C=best_c,
+            max_iter=2000,
+            class_weight="balanced",
+            random_state=42,
+        )
+        lr_refined.fit(X_train, y_train, sample_weight=hard_weights)
+        if float(np.mean(lr_refined.predict(X_val) == y_val)) >= float(np.mean(best_model.predict(X_val) == y_val)):
+            best_model = lr_refined
 
     # Expand coef/intercept to full 8 CANONICAL_CATEGORIES order
     coef_full = np.zeros((len(CANONICAL_CATEGORIES), X_train.shape[1]), dtype=np.float32)
@@ -354,7 +356,7 @@ def train_and_calibrate(
     card["linear_probe_filename"] = output_probe_path.name
     card["probe_blend_weight"] = best_alpha
     card["probe_temperature"] = t_lp
-    card["thresholds"]["cross_category_margin"] = 0.08
+    card["thresholds"]["cross_category_margin"] = 0.04
     card["thresholds"]["per_category"] = per_cat_thresholds
     card["calibrated_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     card_path.write_text(json.dumps(card, indent=2), encoding="utf-8")
@@ -383,6 +385,7 @@ def main() -> None:
     parser.add_argument("--output", default="app/models_ml/clip_linear_probe.npz")
     parser.add_argument("--version-tag", default=None)
     parser.add_argument("--no-augment", action="store_true")
+    parser.add_argument("--no-hard-neg", action="store_true")
     args = parser.parse_args()
 
     train_and_calibrate(
@@ -392,6 +395,7 @@ def main() -> None:
         extra_train_dir=(BACKEND_DIR / args.extra_train_dir) if args.extra_train_dir else None,
         version_tag=args.version_tag,
         augment_train=not args.no_augment,
+        use_hard_neg=not args.no_hard_neg,
     )
 
 

@@ -149,8 +149,8 @@ def evaluate_category_decision(
 
 def analyze_multicrop_disagreement(
     crop_results: List[Tuple[str, str, Dict[str, Any], float, float]],
-    min_prob: float = 0.60,
-    min_sim: float = 0.21,
+    min_prob: float = 0.68,
+    min_sim: float = 0.22,
 ) -> Tuple[bool, List[str], List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Check if 2x2 grid crops strongly disagree across >= 2 distinct non-Other categories."""
     strong_by_cat: Dict[str, Tuple[str, Dict[str, Any], float]] = {}
@@ -164,12 +164,6 @@ def analyze_multicrop_disagreement(
 
     if len(strong_by_cat) < 2:
         return False, [], [], []
-
-    # Avoid false positive when a single cylindrical metal can's rim looks like an aerosol can
-    if set(strong_by_cat.keys()) == {WasteType.METAL.value, WasteType.HAZARDOUS.value}:
-        haz_fc = strong_by_cat[WasteType.HAZARDOUS.value][0]
-        if haz_fc == "aerosol_can":
-            return False, [], [], []
 
     ordered = sorted(strong_by_cat.items(), key=lambda kv: kv[1][2], reverse=True)
     detected_names: List[str] = []
@@ -201,6 +195,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         probe_path: Optional[Union[str, Path]] = None,
         confidence_threshold: Optional[float] = None,
         enable_tta: Optional[bool] = None,
+        enable_multicrop: Optional[bool] = None,
     ):
         models_dir = Path(__file__).resolve().parent.parent / "models_ml"
         self.onnx_path = Path(onnx_path) if onnx_path else (models_dir / getattr(settings, "CLIP_ONNX_FILENAME", "clip_vision_s0.onnx"))
@@ -225,11 +220,14 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             confidence_threshold if confidence_threshold is not None else getattr(settings, "CLIP_CONFIDENCE_THRESHOLD", 0.38)
         )
         self.per_category_thresholds: Dict[str, float] = dict(DEFAULT_PER_CATEGORY_THRESHOLDS)
-        self.cross_category_margin: float = 0.08
+        self.cross_category_margin: float = 0.04
         self.min_cosine_sim: float = 0.165
         self.hazard_top3_prob: float = 0.25
         self.enable_tta: bool = bool(
             enable_tta if enable_tta is not None else getattr(settings, "CLIP_ENABLE_TTA", True)
+        )
+        self.enable_multicrop: bool = bool(
+            enable_multicrop if enable_multicrop is not None else getattr(settings, "CLIP_ENABLE_MULTICROP", True)
         )
 
         # Optional linear probe weights (numpy-only)
@@ -459,7 +457,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             return False, [], [], []
 
         aspect = max(w, h) / float(min(w, h))
-        cross_cat_competition = bool(cat1 and cat2 and cat1 != cat2 and p2 >= 0.18)
+        cross_cat_competition = bool(cat1 and cat2 and cat1 != cat2 and p2 >= 0.28)
         if not cross_cat_competition and aspect < 1.35:
             return False, [], [], []
 
@@ -612,7 +610,10 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         )
 
         # 1. Check for multiple distinct foreground waste items via 2x2 multi-crop pass
-        is_multiple, detected_objects, extra_metas, detected_categories = self._detect_multiple_objects(pil_img, sims, probs)
+        if self.enable_multicrop:
+            is_multiple, detected_objects, extra_metas, detected_categories = self._detect_multiple_objects(pil_img, sims, probs)
+        else:
+            is_multiple, detected_objects, extra_metas, detected_categories = False, [], [], []
         hazard_warning = self._build_hazard_warning(best_meta, top_3, extra_metas=extra_metas)
 
         if is_multiple:

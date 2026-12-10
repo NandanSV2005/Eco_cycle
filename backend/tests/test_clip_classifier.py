@@ -133,6 +133,7 @@ def test_clip_safety_ambiguous_blank_never_organic():
 
 def test_clip_multiple_distinct_objects_detected():
     clf = reload_waste_classifier(provider_override="clip")
+    clf.enable_multicrop = True
     bottle = Image.open(FIXTURES_DIR / "test_plastic_bottle.jpg").convert("RGB").resize((256, 256))
     cardboard = Image.open(FIXTURES_DIR / "test_paper_carton.jpg").convert("RGB").resize((256, 256))
     composite = Image.new("RGB", (512, 256))

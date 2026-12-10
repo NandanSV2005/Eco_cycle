@@ -67,7 +67,7 @@
   },
   "thresholds": {
     "confidence_threshold": 0.42,
-    "cross_category_margin": 0.08,
+    "cross_category_margin": 0.04,
     "min_cosine_sim": 0.165,
     "hazard_top3_prob": 0.25,
     "per_category": {
@@ -86,5 +86,5 @@
   "linear_probe_filename": "clip_linear_probe.npz",
   "probe_blend_weight": 0.7,
   "probe_temperature": 1.0,
-  "calibrated_at": "2026-12-10T18:30:06.110519+00:00"
+  "calibrated_at": "2026-12-10T18:40:28.366571+00:00"
 }

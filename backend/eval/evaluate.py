@@ -210,6 +210,9 @@ def evaluate_split(
     answered_accuracy = (answered_correct / answered_count) if answered_count > 0 else 0.0
     ans_ci = wilson_ci(answered_correct, answered_count)
 
+    e2e_accuracy = (answered_correct / total_samples) if total_samples > 0 else 0.0
+    e2e_ci = wilson_ci(answered_correct, total_samples)
+
     mean_ms = statistics.mean(latencies_ms)
     p95_ms = float(np.percentile(latencies_ms, 95))
 
@@ -282,6 +285,9 @@ def evaluate_split(
         "data_dir": str(data_dir),
         "total_samples": total_samples,
         "answered_samples": answered_count,
+        "answered_correct": answered_correct,
+        "e2e_accuracy": round(e2e_accuracy, 4),
+        "e2e_accuracy_wilson_95_ci": list(e2e_ci),
         "coverage": round(coverage, 4),
         "coverage_wilson_95_ci": list(cov_ci),
         "answered_accuracy": round(answered_accuracy, 4),
@@ -298,6 +304,10 @@ def evaluate_split(
     report_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(f"\n=== Evaluation [{tag}] ({total_samples} samples) ===")
+    print(
+        f"End-to-End Correct: {e2e_accuracy*100:.2f}% ({answered_correct}/{total_samples}) "
+        f"[95% Wilson CI: {e2e_ci[0]*100:.1f}%–{e2e_ci[1]*100:.1f}%]"
+    )
     print(
         f"Answered Accuracy : {answered_accuracy*100:.2f}% ({answered_correct}/{answered_count}) "
         f"[95% Wilson CI: {ans_ci[0]*100:.1f}%–{ans_ci[1]*100:.1f}%]"
@@ -336,9 +346,11 @@ def evaluate_split(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate LocalCLIPWasteClassifier on labelled split")
-    parser.add_argument("--split", default="test", choices=["train", "val", "test", "real_world_test"])
+    parser.add_argument("--split", default="test", choices=["train", "val", "test", "dev_fixtures_test", "real_photos_test"])
     parser.add_argument("--tag", default=None)
     parser.add_argument("--data-dir", default=None)
+    parser.add_argument("--text-embeddings", default=None, help="Optional path to custom clip_text_embeddings.npy to compare")
+    parser.add_argument("--no-multicrop", action="store_true", help="Disable 2x2 multi-crop disagreement gate")
     parser.add_argument("--cv", action="store_true", help="Also run 5-fold stratified CV on train+val")
     args = parser.parse_args()
 
@@ -346,7 +358,10 @@ def main() -> None:
     data_dir = Path(args.data_dir) if args.data_dir else (eval_root / args.split)
     tag = args.tag or f"{args.split}"
 
-    clf = LocalCLIPWasteClassifier()
+    clf = LocalCLIPWasteClassifier(
+        embeddings_path=Path(args.text_embeddings) if args.text_embeddings else None,
+        enable_multicrop=False if args.no_multicrop else None,
+    )
     evaluate_split(data_dir=data_dir, classifier=clf, tag=tag, run_cv=args.cv, eval_root=eval_root)
 
 

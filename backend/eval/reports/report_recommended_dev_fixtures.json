@@ -1,0 +1,93 @@
+{
+  "tag": "recommended_dev_fixtures",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\dev_fixtures_test",
+  "total_samples": 9,
+  "answered_samples": 8,
+  "answered_correct": 8,
+  "e2e_accuracy": 0.8889,
+  "e2e_accuracy_wilson_95_ci": [
+    0.565,
+    0.9801
+  ],
+  "coverage": 0.8889,
+  "coverage_wilson_95_ci": [
+    0.565,
+    0.9801
+  ],
+  "answered_accuracy": 1.0,
+  "answered_accuracy_wilson_95_ci": [
+    0.6756,
+    1.0
+  ],
+  "mean_latency_ms": 216.29,
+  "p95_latency_ms": 247.09,
+  "per_class": {
+    "Organic": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Plastic": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Paper": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Glass": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Metal": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 2,
+      "total_support": 2,
+      "rejection_rate": 0.0
+    },
+    "E-Waste": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Hazardous": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Other": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 1,
+      "rejection_rate": 1.0
+    }
+  },
+  "top_20_confident_errors": [],
+  "cv_5fold": null,
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_recommended_dev_fixtures.png"
+}
