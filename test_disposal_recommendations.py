@@ -23,17 +23,17 @@ from pathlib import Path
 backend_dir = Path(__file__).resolve().parent / "backend"
 sys.path.insert(0, str(backend_dir))
 
-from app.services.disposal_guidance import get_disposal_guidance
-from app.models.waste_report import WasteType
+from app.services.disposal_guidance import get_disposal_guidance  # noqa: E402
+from app.models.waste_report import WasteType  # noqa: E402
 
 def verify_category_guidance(category_name, expected_kw):
     guidance = get_disposal_guidance(category_name)
     assert guidance is not None, f"No guidance returned for {category_name}"
 
-    rec = guidance.get("recommendation") or guidance.get("disposal_method")
-    steps = guidance.get("action_steps") or guidance.get("do")
-    precautions = guidance.get("precautions") or guidance.get("dont")
-    impact = guidance.get("environmental_impact")
+    rec = guidance.get("recommendation") or guidance.get("disposal_method") or ""
+    steps = guidance.get("action_steps") or guidance.get("do") or []
+    precautions = guidance.get("precautions") or guidance.get("dont") or []
+    impact = guidance.get("environmental_impact") or ""
 
     print(f"\n=================== CATEGORY: {category_name} ===================")
     print(f"Recommendation: {rec}")

@@ -1,0 +1,12 @@
+{
+  "include": [
+    "backend",
+    "test_disposal_recommendations.py",
+    "audit_suite.py",
+    "verify_auth.py",
+    "verify_integration.py"
+  ],
+  "extraPaths": [
+    "backend"
+  ]
+}
