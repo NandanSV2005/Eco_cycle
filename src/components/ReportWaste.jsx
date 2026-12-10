@@ -30,6 +30,11 @@ export default function ReportWaste({ initialData, onViewMyReports }) {
   const [location, setLocation] = useState(initialData?.location || '');
   const [additionalNotes, setAdditionalNotes] = useState(initialData?.description || '');
   const [wasteReportId, setWasteReportId] = useState(initialData?.wasteReportId || null);
+  const [preferredDate, setPreferredDate] = useState(() => {
+    const tomorrow = new Date(Date.now() + 86400000);
+    return tomorrow.toISOString().split('T')[0];
+  });
+  const [timeSlot, setTimeSlot] = useState('Morning (8:00 AM – 11:00 AM)');
   const [coords, setCoords] = useState({ lat: null, lng: null });
   const [geoStatus, setGeoStatus] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -133,12 +138,15 @@ export default function ReportWaste({ initialData, onViewMyReports }) {
 
     setIsSubmitting(true);
     try {
+      const slotNote = preferredDate ? `Preferred Slot: ${preferredDate} • ${timeSlot}` : `Preferred Slot: ${timeSlot}`;
+      const combinedNotes = [slotNote, additionalNotes.trim()].filter(Boolean).join('\n');
+
       const created = await collectionApi.create({
         waste_report_id: wasteReportId || null,
         waste_type: wasteType,
         quantity,
         location: cleanLocation,
-        additional_notes: additionalNotes.trim() || null,
+        additional_notes: combinedNotes || null,
         lat: coords.lat,
         lng: coords.lng,
       });
@@ -268,6 +276,27 @@ export default function ReportWaste({ initialData, onViewMyReports }) {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
               />
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.85rem' }}>
+                <Input
+                  label="Preferred Pickup Date"
+                  type="date"
+                  min={new Date().toISOString().split('T')[0]}
+                  value={preferredDate}
+                  onChange={(e) => setPreferredDate(e.target.value)}
+                />
+                <Select
+                  label="Preferred Time Slot"
+                  value={timeSlot}
+                  onChange={(e) => setTimeSlot(e.target.value)}
+                  options={[
+                    'Morning (8:00 AM – 11:00 AM)',
+                    'Midday (11:00 AM – 2:00 PM)',
+                    'Afternoon (2:00 PM – 5:00 PM)',
+                    'Evening (5:00 PM – 7:30 PM)',
+                  ]}
+                />
+              </div>
 
               <Textarea
                 label="Additional Pickup Notes"

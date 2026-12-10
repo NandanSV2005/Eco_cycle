@@ -54,14 +54,14 @@ def verify_category_guidance(category_name, expected_kw):
 
 def main():
     test_cases = [
-        ("Organic", "compost"),
-        ("Plastic", "recycl"),
-        ("Paper", "paper"),
-        ("Glass", "glass"),
-        ("Metal", "metal"),
-        ("E-Waste", "e-waste"),
-        ("Hazardous", "hazardous"),
-        ("Other", "label"),
+        (WasteType.ORGANIC.value, "compost"),
+        (WasteType.PLASTIC.value, "recycl"),
+        (WasteType.PAPER.value, "paper"),
+        (WasteType.GLASS.value, "glass"),
+        (WasteType.METAL.value, "metal"),
+        (WasteType.E_WASTE.value, "e-waste"),
+        (WasteType.HAZARDOUS.value, "hazardous"),
+        (WasteType.OTHER.value, "label"),
     ]
 
     for cat, kw in test_cases:

@@ -100,12 +100,12 @@ def test_alembic_upgrade_head_and_downgrade(tmp_path: Path):
     env["DATABASE_URL"] = f"sqlite:///{db_file}"
     env["ENVIRONMENT"] = "test"
 
-    alembic_bin = str(Path(sys.executable).parent / "alembic")
-    up = subprocess.run([alembic_bin, "upgrade", "head"], cwd=backend_dir, env=env, capture_output=True, text=True)
+    alembic_cmd = [sys.executable, "-m", "alembic"]
+    up = subprocess.run([*alembic_cmd, "upgrade", "head"], cwd=backend_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     assert up.returncode == 0, f"alembic upgrade failed: {up.stderr}\n{up.stdout}"
 
-    down = subprocess.run([alembic_bin, "downgrade", "-1"], cwd=backend_dir, env=env, capture_output=True, text=True)
+    down = subprocess.run([*alembic_cmd, "downgrade", "-1"], cwd=backend_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     assert down.returncode == 0, f"alembic downgrade failed: {down.stderr}\n{down.stdout}"
 
-    up2 = subprocess.run([alembic_bin, "upgrade", "head"], cwd=backend_dir, env=env, capture_output=True, text=True)
+    up2 = subprocess.run([*alembic_cmd, "upgrade", "head"], cwd=backend_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     assert up2.returncode == 0, f"alembic re-upgrade failed: {up2.stderr}\n{up2.stdout}"

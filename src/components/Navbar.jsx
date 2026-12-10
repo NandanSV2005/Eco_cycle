@@ -10,6 +10,7 @@ export default function Navbar({ activeTab, onNavigate, currentUser, onLogout })
     { label: 'Waste Scanner', tab: 'Waste Scanner' },
     { label: 'Report Waste', tab: 'Report Waste' },
     { label: 'My Reports', tab: 'My Reports' },
+    { label: 'Impact & Centers', tab: 'Impact & Centers' },
     { label: 'Learn & Recycle', tab: 'Learn & Recycle' },
   ];
 

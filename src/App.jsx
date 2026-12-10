@@ -6,6 +6,7 @@ import HowItWorks from './components/HowItWorks';
 import WasteScanner from './components/WasteScanner';
 import ReportWaste from './components/ReportWaste';
 import MyReports from './components/MyReports';
+import ImpactAndCenters from './components/ImpactAndCenters';
 import LearnRecycle from './components/LearnRecycle';
 import Footer from './components/Footer';
 import ToastNotice from './components/ToastNotice';
@@ -28,6 +29,7 @@ const CITIZEN_TABS = {
   'Waste Scanner': '#scanner',
   'Report Waste': '#report',
   'My Reports': '#my-reports',
+  'Impact & Centers': '#impact-centers',
   'Learn & Recycle': '#learn',
 };
 
@@ -38,6 +40,7 @@ const HASH_TO_CITIZEN_TAB = {
   '#scanner': 'Waste Scanner',
   '#report': 'Report Waste',
   '#my-reports': 'My Reports',
+  '#impact-centers': 'Impact & Centers',
   '#learn': 'Learn & Recycle',
 };
 
@@ -345,6 +348,8 @@ export default function App() {
           />
         ) : activeTab === 'My Reports' ? (
           <MyReports onNavigate={handleCitizenNavigate} />
+        ) : activeTab === 'Impact & Centers' ? (
+          <ImpactAndCenters onNavigate={handleCitizenNavigate} />
         ) : activeTab === 'Learn & Recycle' ? (
           <LearnRecycle />
         ) : (
