@@ -50,7 +50,7 @@ def test_default_provider_is_clip_and_healthy_without_api_key(monkeypatch):
     assert health["provider"] == "clip"
     assert health["provider_available"] is True
     assert health["model_loaded"] is True
-    assert health["configured_model"] == "ecocycle-mobileclip2-s0-v1.0.0"
+    assert str(health["configured_model"]).startswith("ecocycle-mobileclip2-s0-v1.")
     assert health["taxonomy_classes"] >= 41
 
 

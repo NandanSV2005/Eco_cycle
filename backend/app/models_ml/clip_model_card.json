@@ -1,5 +1,5 @@
 {
-  "model_version": "ecocycle-mobileclip2-s0-v1.0.0",
+  "model_version": "ecocycle-mobileclip2-s0-v1.1.0",
   "architecture": "MobileCLIP2-S0",
   "pretrained": "dfndr2b",
   "onnx_filename": "clip_vision_s0.onnx",
@@ -67,10 +67,24 @@
   },
   "thresholds": {
     "confidence_threshold": 0.42,
-    "cross_category_margin": 0.1,
+    "cross_category_margin": 0.08,
     "min_cosine_sim": 0.165,
-    "hazard_top3_prob": 0.25
+    "hazard_top3_prob": 0.25,
+    "per_category": {
+      "Organic": 0.3,
+      "Plastic": 0.3,
+      "Paper": 0.3,
+      "Glass": 0.3,
+      "Metal": 0.3,
+      "E-Waste": 0.22,
+      "Hazardous": 0.22,
+      "Other": 0.4
+    }
   },
   "parity_max_diff": 2.421904355287552e-06,
-  "exported_at": "2026-12-10T16:23:08.141457+00:00"
+  "exported_at": "2026-12-10T16:23:08.141457+00:00",
+  "linear_probe_filename": "clip_linear_probe.npz",
+  "probe_blend_weight": 0.7,
+  "probe_temperature": 1.0,
+  "calibrated_at": "2026-12-10T18:18:23.786364+00:00"
 }

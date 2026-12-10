@@ -44,6 +44,8 @@ backend/tests/test_uploads/
 
 # ML training datasets & large local checkpoints
 backend/ml/data/
+backend/eval/eval_data/
+backend/eval/_raw_cache/
 
 # IDE and OS files
 .DS_Store

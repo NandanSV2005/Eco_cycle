@@ -84,7 +84,9 @@ class Settings(BaseSettings):
     CLIP_ONNX_FILENAME: str = "clip_vision_s0.onnx"
     CLIP_EMBEDDINGS_FILENAME: str = "clip_text_embeddings.npy"
     CLIP_MODEL_CARD_FILENAME: str = "clip_model_card.json"
+    CLIP_LINEAR_PROBE_FILENAME: str = "clip_linear_probe.npz"
     CLIP_CONFIDENCE_THRESHOLD: float = 0.42
+    CLIP_ENABLE_TTA: bool = True
     GEMINI_API_KEY: Optional[str] = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
     GEMINI_TIMEOUT_SECONDS: float = 25.0

@@ -3,170 +3,289 @@
     "a clear transparent PET plastic drinking water bottle with a screw cap",
     "a green, blue, or tinted translucent plastic drinking water bottle",
     "a reusable plastic sports water bottle with pull-top or squeeze spout",
-    "a crushed empty plastic beverage bottle lying on ground or desk",
-    "a single-use disposable plastic soda or water bottle with label"
+    "a crushed empty plastic beverage bottle lying on the floor or desk",
+    "a single-use disposable plastic soda or mineral water bottle with label",
+    "a clear Bisleri or Kinley style plastic mineral water bottle"
   ],
   "plastic_bag_film": [
     "a thin crinkled plastic carry bag or grocery bag",
     "a transparent polythene plastic film wrapper or LDPE sheet",
-    "a plastic milk pouch or flexible plastic packaging bag"
+    "an Indian dairy plastic milk sachet or Nandini Amul milk pouch",
+    "a flexible plastic packaging pouch or bubble wrap sheet",
+    "a knotted single-use polythene shopping bag"
   ],
   "plastic_container_hdpe": [
     "an opaque HDPE plastic bottle, shampoo container, or detergent jug",
     "a rigid polypropylene food container, yogurt tub, or plastic takeout box",
-    "a painted or opaque white plastic jug or jar"
+    "a painted or opaque white plastic jug, jar, or curd tub",
+    "a translucent plastic food delivery box with lid",
+    "a plastic oil jerrycan or household cleaning bottle"
   ],
   "plastic_wrapper_multilayer": [
     "a metallic shiny crisp packet, chip bag, or multi-layer snack wrapper",
-    "a chocolate bar wrapper or laminated foil biscuit packet"
+    "a chocolate bar wrapper or laminated foil biscuit packet",
+    "an instant noodle packet, masala sachet, or gutkha multilayer pouch",
+    "a crinkled metallized plastic snack bag or candy wrapper",
+    "a laminated plastic coffee or tea refill pouch"
   ],
   "plastic_utensils_cutlery": [
-    "disposable plastic spoons, forks, knives, or straws",
-    "a clear or white disposable plastic drinking cup"
+    "disposable plastic spoons, forks, knives, or drinking straws",
+    "a clear or white disposable plastic drinking cup",
+    "a single-use plastic ice cream cup or stir stick",
+    "discarded plastic cutlery from takeaway food",
+    "a thin plastic disposable plate or tumbler"
   ],
   "thermocol_styrofoam": [
     "white expanded polystyrene foam packaging or thermocol block",
-    "a disposable white styrofoam food tray or foam cup"
+    "a disposable white styrofoam food tray or foam cup",
+    "broken white thermocol cushioning pieces from an appliance box",
+    "a white foam clamshell takeout container",
+    "lightweight beaded white polystyrene packaging foam"
   ],
   "tetra_pack": [
     "a Tetra Pak juice box or milk beverage carton",
-    "an aseptic rectangular laminated drink carton with cap or straw"
+    "an aseptic rectangular laminated drink carton with cap or straw",
+    "a Frooti, Real, or Amul Tetra Pak beverage carton",
+    "a folded rectangular paperboard milk or buttermilk carton",
+    "a printed aseptic juice carton lying on a table"
   ],
   "cardboard": [
     "a brown corrugated cardboard shipping box or parcel",
     "flattened brown cardboard packaging sheets or paperboard carton",
-    "an egg carton or brown cardboard box"
+    "an egg carton or brown cardboard delivery box",
+    "a torn Amazon or Flipkart corrugated cardboard box",
+    "stacked brown cardboard boxes tied for recycling"
   ],
   "paper_clean": [
     "clean white office printer paper, notebook pages, or envelope",
-    "a brown kraft paper bag or folded dry paper sheet"
+    "a brown kraft paper bag or folded dry paper sheet",
+    "a crumpled ball of white writing paper or notepad sheet",
+    "a cardboard-backed paper envelope or printed document",
+    "clean spiral notebook paper or study textbook pages"
   ],
   "newspaper": [
     "a printed newspaper or glossy magazine",
-    "folded newsprint sheets with printed text and columns"
+    "folded newsprint sheets with printed text and columns",
+    "a stack of old English or regional newspapers",
+    "a glossy retail catalog, brochure, or magazine",
+    "crumpled broadsheet newspaper pages"
   ],
   "paper_cup_coated": [
-    "a disposable paper coffee cup with waxed lining",
-    "a paper take-away bowl or paper plate"
+    "a disposable paper coffee cup with waxed or PE lining",
+    "a paper take-away bowl or disposable paper plate",
+    "a printed paper tea cup or chai kulhad paper cup",
+    "a greasy paper food carton or pizza box lid",
+    "a coated paper ice cream cup or soup bowl"
   ],
   "glass_bottle_clear": [
     "a clear transparent glass bottle or glass food jar",
-    "an empty transparent glass wine, water, or sauce bottle with heavy thick glass base"
+    "an empty transparent glass wine, water, or sauce bottle with thick glass base",
+    "a clear glass pickle jar, jam jar, or ketchup bottle",
+    "a colourless glass beverage bottle with metal crown cap",
+    "a clean transparent glass bottle on a table"
   ],
   "glass_bottle_brown": [
     "an amber brown glass beer bottle or medicine bottle",
-    "a dark brown glass beverage bottle"
+    "a dark brown glass beverage bottle",
+    "an amber brown glass cough syrup or pharmaceutical bottle",
+    "a brown glass craft beer bottle with paper label",
+    "a tinted amber glass jar or bottle"
   ],
   "glass_bottle_green": [
     "a green glass wine bottle or beer bottle",
-    "an emerald green transparent glass beverage bottle"
+    "an emerald green transparent glass beverage bottle",
+    "a dark green glass olive oil or sparkling water bottle",
+    "a green glass bottle lying on a surface",
+    "an empty green tinted glass liquor bottle"
   ],
   "glass_broken": [
     "broken shards of shattered glass",
-    "cracked or broken glass bottle fragments"
+    "cracked or broken glass bottle fragments",
+    "sharp jagged pieces of broken window or jar glass",
+    "shattered glass tumbler fragments wrapped in paper",
+    "broken clear or green glass pieces on ground"
   ],
   "aluminium_can": [
     "a metallic aluminium soda beverage can or energy drink can",
-    "a crushed silver aluminium drink can with pull tab"
+    "a crushed silver aluminium drink can with pull tab",
+    "a printed aluminium beer or soft drink can",
+    "a dented metallic beverage tin can",
+    "an empty shiny aluminium soda can"
   ],
   "steel_can": [
     "a ribbed tin-plated steel food can or soup tin",
-    "an open metal food tin can with circular lid"
+    "an open metal food tin can with circular lid",
+    "a cylindrical tin can for beans, tomatoes, or condensed milk",
+    "a metallic food tin with paper label peeled off",
+    "a steel biscuit tin or metal ghee container"
   ],
   "metal_scrap": [
     "metal hardware scrap, steel pipe, screws, nails, or metal lid",
-    "a stainless steel utensil or rusted iron scrap piece"
+    "a stainless steel utensil, rusted iron scrap piece, or metal wire",
+    "corrugated metal sheet scrap, nuts, bolts, or aluminium frame",
+    "a bent steel spoon, metal bottle cap, or scrap iron bar",
+    "rusted metal tools or construction metal scrap"
   ],
   "foil": [
     "crumpled silver aluminium kitchen foil or foil takeaway food tray",
-    "shiny metallic aluminium wrapping foil"
+    "shiny metallic aluminium wrapping foil",
+    "a disposable silver aluminium foil food parcel container",
+    "balled-up silver kitchen aluminium foil",
+    "an empty foil baking tray or roti wrap foil"
   ],
   "battery_household": [
     "AA or AAA or 9V cylindrical alkaline dry-cell batteries",
-    "copper-top Duracell or Energizer household batteries"
+    "copper-top Duracell or Energizer household batteries",
+    "used round button cell or cylindrical torch batteries",
+    "a pile of dead AA and AAA household batteries",
+    "small cylindrical dry-cell batteries with positive terminal"
   ],
   "battery_lithium": [
     "a lithium-ion rechargeable battery pack, swollen phone battery, or power bank",
-    "a flat rectangular pouch lithium battery or 18650 battery cell"
+    "a flat rectangular pouch lithium battery or 18650 battery cell",
+    "a removable laptop battery pack or portable powerbank",
+    "a swollen smartphone lithium-polymer battery",
+    "a blue or green wrapped 18650 lithium rechargeable cell"
   ],
   "phone": [
     "a smartphone or mobile cell phone with touchscreen display",
-    "a cracked mobile phone or handheld cellular phone"
+    "a cracked mobile phone or handheld cellular phone",
+    "an old keypad feature phone or broken Android smartphone",
+    "a mobile phone showing a dark or cracked glass screen",
+    "a discarded smartphone lying on a desk"
   ],
   "laptop": [
     "an open or closed laptop computer with screen and built-in keyboard",
-    "a portable notebook computer or MacBook on a desk"
+    "a portable notebook computer or MacBook on a desk",
+    "an old broken laptop or notebook PC",
+    "a silver or black clamshell laptop computer",
+    "a discarded laptop with keyboard and trackpad"
   ],
   "keyboard_mouse": [
     "a desktop computer keyboard with mechanical keys or computer mouse",
-    "an old white or black PC keyboard and wired mouse"
+    "an old white or black PC keyboard and wired mouse",
+    "a wireless optical computer mouse or QWERTY keyboard",
+    "a dusty office keyboard with missing keycaps",
+    "a USB wired computer mouse and keyboard set"
   ],
   "charger_cable": [
     "tangled USB charging cables, power adapters, wall plugs, or electrical wires",
-    "a laptop power brick charger and cord"
+    "a laptop power brick charger and cord",
+    "frayed copper electrical wires, HDMI cables, or extension cord",
+    "a white or black phone charger adapter with USB cable",
+    "tangled electronic cables and earphones"
   ],
   "small_appliance_ewaste": [
     "a discarded toaster, kettle, hair dryer, microwave, printer, or circuit board",
-    "electronic household appliance e-waste or broken computer monitor"
+    "electronic household appliance e-waste or broken computer monitor",
+    "a green printed circuit board PCB with soldered microchips",
+    "an old Wi-Fi router, set-top box, iron box, or mixer grinder",
+    "broken electronic components, motherboard, or cooling fan"
   ],
   "bulb_cfl_led": [
     "a spiral compact fluorescent CFL light bulb or LED light bulb",
-    "a glass fluorescent tube light or broken bulb"
+    "a glass fluorescent tube light or broken bulb",
+    "a white plastic dome LED bulb with metal screw or bayonet base",
+    "a burned-out CFL spiral tube lamp",
+    "an incandescent or halogen glass light bulb"
   ],
   "food_waste": [
     "cooked leftover food scraps, rice, bread, or spoiled kitchen meal",
-    "an apple, fruit, vegetable food scraps, or plate waste"
+    "a plate of leftover cooked food, curry, noodles, or pasta",
+    "food waste on a plate or bowl including rice, vegetables, and meat",
+    "spoiled bread slices, pizza crust, or kitchen food leftovers",
+    "wet organic kitchen food scraps and coffee grounds",
+    "a meal dish of cooked food such as burger, salad, rice, or dessert"
   ],
   "fruit_veg_peel": [
     "a yellow banana, banana peel, orange peel, or vegetable peels",
-    "fresh fruit rinds, potato skins, or onion peels"
+    "fresh fruit rinds, potato skins, or onion peels",
+    "a brown coconut shell or tender coconut husk",
+    "green banana leaves used for serving food or fresh fruit scraps",
+    "rotten apples, mango peels, or vegetable kitchen trimmings"
   ],
   "garden_waste": [
     "dry fallen tree leaves, green garden grass clippings, twigs, or flowers",
-    "pruned branches or yard organic trimmings"
+    "pruned branches or yard organic trimmings",
+    "wilted marigold and pooja flowers or dry leaf litter",
+    "a pile of green garden weeds, stems, and hedge clippings",
+    "dry brown coconut fronds, twigs, and plant leaves"
   ],
   "textile_clothes": [
     "old clothing, t-shirt, jeans, cotton cloth rag, or fabric garment",
-    "discarded folded or crumpled textile clothes"
+    "discarded folded or crumpled textile clothes",
+    "torn cotton shirt, towel, or old bedsheet fabric",
+    "a pile of used garments, saree, or denim jeans",
+    "dirty cloth cleaning rag or knitted sweater"
   ],
   "footwear": [
     "an old sneaker, shoe, sandal, slipper, or boot",
-    "worn out leather or rubber footwear"
+    "worn out leather or rubber footwear",
+    "a pair of torn flip-flops, chappals, or running shoes",
+    "a single muddy canvas sneaker or leather shoe",
+    "discarded rubber sandals or worn boots"
   ],
   "diaper_sanitary": [
     "a disposable baby diaper or sanitary napkin pad",
-    "rolled used personal hygiene absorbent waste"
+    "rolled used personal hygiene absorbent waste",
+    "folded white disposable infant diaper with adhesive tabs",
+    "sanitary pad wrapper and absorbent hygiene product",
+    "adult incontinence pad or soiled baby nappy"
   ],
   "medical_waste": [
     "expired pill blister packs, medical syringe, surgical face mask, or medicine vial",
-    "used disposable medical gloves or bandage waste"
+    "used disposable medical gloves or bandage waste",
+    "a blue surgical face mask or N95 respirator mask",
+    "rubber latex examination gloves or medical gauze",
+    "empty tablet blister strips, medicine bottles, or plastic syringe"
   ],
   "paint_chemical_container": [
     "a paint bucket can, chemical solvent bottle, pesticide container, or bleach jug",
-    "hazardous chemical drum or motor oil bottle"
+    "hazardous chemical drum or motor oil bottle",
+    "a tin paint can with dried paint drips and lid",
+    "a plastic acid toilet cleaner bottle or insecticide spray bottle",
+    "an industrial chemical canister with hazard warning label"
   ],
   "aerosol_can": [
     "a pressurized metal spray paint can or deodorant spray canister",
-    "a cylindrical aluminium or tin aerosol spray canister with push-button valve cap"
+    "a cylindrical aluminium or tin aerosol spray canister with nozzle cap",
+    "a mosquito repellent spray can or air freshener aerosol tin",
+    "a pressurized shaving foam or hairspray metal can",
+    "an empty spray paint aerosol canister"
   ],
   "ceramic_crockery": [
     "a broken ceramic plate, coffee mug, porcelain bowl, or terracotta flower pot",
-    "cracked stoneware or clay crockery dish"
+    "cracked stoneware or clay crockery dish",
+    "a chipped ceramic teacup, earthen clay diya, or terracotta pot",
+    "broken white porcelain saucer or ceramic tile pieces",
+    "a cracked glazed ceramic bowl or mug"
   ],
   "rubber": [
     "an old black rubber car tire, bicycle inner tube, or rubber hose",
-    "scrap vulcanized rubber mat or band"
+    "scrap vulcanized rubber mat or heavy rubber band",
+    "a worn black rubber tyre or scooter tube",
+    "cut pieces of black industrial rubber gasket or hose",
+    "discarded rubber gloves or rubber sole"
   ],
   "wood": [
     "a piece of scrap wood, bamboo toothbrush, wooden stick, or broken timber",
-    "wooden crate plank or sawdust timber"
+    "wooden crate plank, plywood offcut, or sawdust timber",
+    "disposable wooden ice cream sticks, chopsticks, or bamboo skewers",
+    "broken wooden furniture leg or carpentry wood scraps",
+    "a weathered wooden pallet slat or timber block"
   ],
   "cigarette_butts": [
     "discarded smoked cigarette butts and ash",
-    "used filter cigarette stubs on pavement"
+    "used filter cigarette stubs on pavement or ground",
+    "crushed white and orange cigarette filters in an ashtray",
+    "scattered smoked cigarette ends on street",
+    "used cigarette stub with burnt paper tip"
   ],
   "mixed_unidentifiable": [
     "an unrecognizable blurry dark object or heavily soiled mixed garbage pile",
-    "blank uniform surface or unreadable close-up texture with no clear item"
+    "blank uniform surface or unreadable close-up texture with no clear item",
+    "a dark blurry photo with no distinguishable waste object",
+    "mixed unsegregated trash pile with indistinguishable debris",
+    "abstract flat wall or empty background with no item"
   ]
 }

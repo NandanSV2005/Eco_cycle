@@ -1,0 +1,133 @@
+{
+  "tag": "linear_probe_calibrated",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\test",
+  "total_samples": 51,
+  "accuracy": 0.8235,
+  "mean_latency_ms": 217.85,
+  "p95_latency_ms": 303.59,
+  "per_class": {
+    "Organic": {
+      "precision": 1.0,
+      "recall": 0.375,
+      "f1": 0.5455,
+      "support": 8
+    },
+    "Plastic": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "support": 5
+    },
+    "Paper": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 12
+    },
+    "Glass": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+    },
+    "Metal": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "support": 5
+    },
+    "E-Waste": {
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "support": 6
+    },
+    "Hazardous": {
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231,
+      "support": 7
+    },
+    "Other": {
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.3333,
+      "support": 2
+    }
+  },
+  "top_20_confident_errors": [
+    {
+      "file": "Organic\\food101_32462c1c6e.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.9296,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "E-Waste\\trashbox_e-waste_smartphones 100.jpg",
+      "expected": "E-Waste",
+      "predicted": "Other",
+      "confidence": 0.8703,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "multiple_objects"
+    },
+    {
+      "file": "Organic\\food101_32850a16af.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.8509,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_fd95d0b062.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.7584,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_08a746bc80.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.7275,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Hazardous\\trashbox_medical_gloves 104.jpg",
+      "expected": "Hazardous",
+      "predicted": "Other",
+      "confidence": 0.6194,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Plastic\\trashbox_plastic_plastic_bottle 1.jpg",
+      "expected": "Plastic",
+      "predicted": "Other",
+      "confidence": 0.6031,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "multiple_objects"
+    },
+    {
+      "file": "Metal\\trashbox_metal_construction_scrap 0.jpg",
+      "expected": "Metal",
+      "predicted": "E-Waste",
+      "confidence": 0.6024,
+      "fine_class": "charger_cable",
+      "decision_status": "verified"
+    },
+    {
+      "file": "Organic\\food101_410c32b25c.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.5961,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    }
+  ],
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_linear_probe_calibrated.png"
+}

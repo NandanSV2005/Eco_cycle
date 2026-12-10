@@ -16,7 +16,11 @@ from app.models.classification_feedback import ClassificationFeedback
 from app.models.waste_report import WasteReport
 
 
-def export_approved_feedback(output_dir: Path, include_pending: bool = False) -> dict:
+def export_approved_feedback(
+    output_dir: Path,
+    include_pending: bool = False,
+    layout: str = "category",
+) -> dict:
     settings = get_settings()
     output_dir.mkdir(parents=True, exist_ok=True)
     db = SessionLocal()
@@ -42,11 +46,12 @@ def export_approved_feedback(output_dir: Path, include_pending: bool = False) ->
             if not candidate.exists():
                 continue
 
-            cls_dir = output_dir / fb.corrected_fine_class
+            folder_name = fb.corrected_category if layout == "category" else fb.corrected_fine_class
+            cls_dir = output_dir / folder_name
             cls_dir.mkdir(parents=True, exist_ok=True)
             dst = cls_dir / f"fb_{fb.id}_report_{report.id}{candidate.suffix or '.jpg'}"
             shutil.copy2(candidate, dst)
-            counts[fb.corrected_fine_class] += 1
+            counts[folder_name] += 1
             exported.append({
                 "feedback_id": fb.id,
                 "waste_report_id": report.id,
@@ -58,6 +63,7 @@ def export_approved_feedback(output_dir: Path, include_pending: bool = False) ->
 
         summary = {
             "total_exported": len(exported),
+            "layout": layout,
             "class_counts": dict(counts),
             "records": exported,
         }
@@ -71,6 +77,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Export approved citizen feedback images for retraining")
     parser.add_argument("--output-dir", default="ml/data/feedback_export")
     parser.add_argument("--include-pending", action="store_true")
+    parser.add_argument("--layout", default="category", choices=["category", "fine_class"])
     args = parser.parse_args()
-    res = export_approved_feedback(Path(args.output_dir), include_pending=args.include_pending)
-    print(f"Exported {res['total_exported']} feedback samples -> {args.output_dir}")
+    res = export_approved_feedback(Path(args.output_dir), include_pending=args.include_pending, layout=args.layout)
+    print(f"Exported {res['total_exported']} feedback samples ({res['layout']}) -> {args.output_dir}")

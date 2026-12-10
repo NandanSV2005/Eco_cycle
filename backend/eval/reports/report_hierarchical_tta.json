@@ -1,0 +1,189 @@
+{
+  "tag": "hierarchical_tta",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\test",
+  "total_samples": 51,
+  "accuracy": 0.6863,
+  "mean_latency_ms": 199.97,
+  "p95_latency_ms": 267.38,
+  "per_class": {
+    "Organic": {
+      "precision": 1.0,
+      "recall": 0.125,
+      "f1": 0.2222,
+      "support": 8
+    },
+    "Plastic": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "support": 5
+    },
+    "Paper": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "support": 12
+    },
+    "Glass": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+    },
+    "Metal": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "support": 5
+    },
+    "E-Waste": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "support": 6
+    },
+    "Hazardous": {
+      "precision": 0.8333,
+      "recall": 0.7143,
+      "f1": 0.7692,
+      "support": 7
+    },
+    "Other": {
+      "precision": 0.1176,
+      "recall": 1.0,
+      "f1": 0.2105,
+      "support": 2
+    }
+  },
+  "top_20_confident_errors": [
+    {
+      "file": "E-Waste\\trashbox_e-waste_smartphones 100.jpg",
+      "expected": "E-Waste",
+      "predicted": "Other",
+      "confidence": 0.9997,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "multiple_objects"
+    },
+    {
+      "file": "Plastic\\trashbox_plastic_plastic_bottle 1.jpg",
+      "expected": "Plastic",
+      "predicted": "Other",
+      "confidence": 0.9169,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "multiple_objects"
+    },
+    {
+      "file": "Organic\\food101_32462c1c6e.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.8744,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_08a746bc80.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.7778,
+      "fine_class": "ceramic_crockery",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "E-Waste\\trashbox_e-waste_electronic_chip 0.jpg",
+      "expected": "E-Waste",
+      "predicted": "Hazardous",
+      "confidence": 0.6125,
+      "fine_class": "battery_lithium",
+      "decision_status": "verified"
+    },
+    {
+      "file": "Organic\\food101_31f66a6534.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.5714,
+      "fine_class": "ceramic_crockery",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_32850a16af.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.5643,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_410c32b25c.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.5636,
+      "fine_class": "ceramic_crockery",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Paper\\trashbox_cardboard_cardboard 1026.jpg",
+      "expected": "Paper",
+      "predicted": "Other",
+      "confidence": 0.5139,
+      "fine_class": "footwear",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_fd95d0b062.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.4707,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Organic\\food101_4fcad757e9.jpg",
+      "expected": "Organic",
+      "predicted": "Other",
+      "confidence": 0.4553,
+      "fine_class": "ceramic_crockery",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Hazardous\\trashbox_medical_medicines 0.jpg",
+      "expected": "Hazardous",
+      "predicted": "Other",
+      "confidence": 0.4443,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Hazardous\\trashbox_medical_gloves 104.jpg",
+      "expected": "Hazardous",
+      "predicted": "Other",
+      "confidence": 0.4109,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Paper\\trashbox_paper_paper 100.jpg",
+      "expected": "Paper",
+      "predicted": "Other",
+      "confidence": 0.4061,
+      "fine_class": "mixed_unidentifiable",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Paper\\trashbox_cardboard_cardboard 1002.jpg",
+      "expected": "Paper",
+      "predicted": "Other",
+      "confidence": 0.3741,
+      "fine_class": "diaper_sanitary",
+      "decision_status": "ambiguous"
+    },
+    {
+      "file": "Metal\\trashbox_metal_construction_scrap 0.jpg",
+      "expected": "Metal",
+      "predicted": "Other",
+      "confidence": 0.335,
+      "fine_class": "rubber",
+      "decision_status": "ambiguous"
+    }
+  ],
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_hierarchical_tta.png"
+}
