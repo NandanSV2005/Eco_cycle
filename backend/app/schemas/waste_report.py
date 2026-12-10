@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-from typing import Optional, List, Any
+from typing import Optional, List, Any, Dict
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -115,6 +115,7 @@ class WasteIdentificationResponse(BaseModel):
     visible_condition: Optional[str] = None
     multiple_objects: bool = False
     detected_objects: List[str] = Field(default_factory=list)
+    detected_categories: Optional[List[Dict[str, Any]]] = None
     reasoning: Optional[str] = None
     image_path: str
     category: Optional[str] = None

@@ -1,0 +1,87 @@
+{
+  "tag": "post_aug_rw",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\real_world_test",
+  "total_samples": 9,
+  "answered_samples": 6,
+  "coverage": 0.6667,
+  "coverage_wilson_95_ci": [
+    0.3542,
+    0.8794
+  ],
+  "answered_accuracy": 1.0,
+  "answered_accuracy_wilson_95_ci": [
+    0.6097,
+    1.0
+  ],
+  "mean_latency_ms": 165.41,
+  "p95_latency_ms": 221.91,
+  "per_class": {
+    "Organic": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 1,
+      "rejection_rate": 1.0
+    },
+    "Plastic": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Paper": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Glass": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Metal": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 2,
+      "total_support": 2,
+      "rejection_rate": 0.0
+    },
+    "E-Waste": {
+      "precision_answered": 1.0,
+      "recall_answered": 1.0,
+      "f1_answered": 1.0,
+      "answered_support": 1,
+      "total_support": 1,
+      "rejection_rate": 0.0
+    },
+    "Hazardous": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 1,
+      "rejection_rate": 1.0
+    },
+    "Other": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 1,
+      "rejection_rate": 1.0
+    }
+  },
+  "top_20_confident_errors": [],
+  "cv_5fold": null,
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_post_aug_rw.png"
+}

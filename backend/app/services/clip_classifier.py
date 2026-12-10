@@ -147,6 +147,47 @@ def evaluate_category_decision(
     return best_cat, best_prob, margin, is_ambiguous
 
 
+def analyze_multicrop_disagreement(
+    crop_results: List[Tuple[str, str, Dict[str, Any], float, float]],
+    min_prob: float = 0.60,
+    min_sim: float = 0.21,
+) -> Tuple[bool, List[str], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Check if 2x2 grid crops strongly disagree across >= 2 distinct non-Other categories."""
+    strong_by_cat: Dict[str, Tuple[str, Dict[str, Any], float]] = {}
+    for cat, fc, meta, prob, sim in crop_results:
+        if fc == "mixed_unidentifiable" or cat == WasteType.OTHER.value:
+            continue
+        if prob >= min_prob and sim >= min_sim:
+            prev = strong_by_cat.get(cat)
+            if prev is None or prob > prev[2]:
+                strong_by_cat[cat] = (fc, meta, prob)
+
+    if len(strong_by_cat) < 2:
+        return False, [], [], []
+
+    # Avoid false positive when a single cylindrical metal can's rim looks like an aerosol can
+    if set(strong_by_cat.keys()) == {WasteType.METAL.value, WasteType.HAZARDOUS.value}:
+        haz_fc = strong_by_cat[WasteType.HAZARDOUS.value][0]
+        if haz_fc == "aerosol_can":
+            return False, [], [], []
+
+    ordered = sorted(strong_by_cat.items(), key=lambda kv: kv[1][2], reverse=True)
+    detected_names: List[str] = []
+    meta_list: List[Dict[str, Any]] = []
+    detected_categories: List[Dict[str, Any]] = []
+    for cat, (fc, meta, prob) in ordered:
+        disp = meta.get("display_name", fc)
+        detected_names.append(disp)
+        meta_list.append(meta)
+        detected_categories.append({
+            "waste_type": cat,
+            "fine_class": fc,
+            "display_name": disp,
+            "confidence": round(float(prob), 4),
+        })
+    return True, detected_names, meta_list, detected_categories
+
+
 class LocalCLIPWasteClassifier(BaseWasteClassifier):
     """Offline zero-shot + linear-probe vision classifier using MobileCLIP2-S0 ONNX."""
 
@@ -404,8 +445,8 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         pil_img: Image.Image,
         sims_global: np.ndarray,
         probs_global: np.ndarray,
-    ) -> Tuple[bool, List[str], List[Dict[str, Any]]]:
-        """Run spatial split check only when global prediction has strong cross-category competition."""
+    ) -> Tuple[bool, List[str], List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """Run a 2x2 multi-crop pass when global prediction has cross-category competition or wide aspect."""
         top_idx = np.argsort(-probs_global)
         fc1 = self.classes[int(top_idx[0])]
         fc2 = self.classes[int(top_idx[1])]
@@ -415,22 +456,23 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
 
         w, h = pil_img.size
         if min(w, h) < 80:
-            return False, [], []
+            return False, [], [], []
 
         aspect = max(w, h) / float(min(w, h))
-        cross_cat_competition = bool(cat1 and cat2 and cat1 != cat2 and p2 >= 0.20)
+        cross_cat_competition = bool(cat1 and cat2 and cat1 != cat2 and p2 >= 0.18)
         if not cross_cat_competition and aspect < 1.35:
-            return False, [], []
+            return False, [], [], []
 
-        if w >= h:
-            half1 = pil_img.crop((0, 0, w // 2, h))
-            half2 = pil_img.crop((w // 2, 0, w, h))
-        else:
-            half1 = pil_img.crop((0, 0, w, h // 2))
-            half2 = pil_img.crop((0, h // 2, w, h))
+        mw, mh = w // 2, h // 2
+        quadrants = [
+            pil_img.crop((0, 0, mw, mh)),
+            pil_img.crop((mw, 0, w, mh)),
+            pil_img.crop((0, mh, mw, h)),
+            pil_img.crop((mw, mh, w, h)),
+        ]
 
-        findings = []
-        for crop in (half1, half2):
+        crop_results: List[Tuple[str, str, Dict[str, Any], float, float]] = []
+        for crop in quadrants:
             batch_c = np.expand_dims(self._preprocess_pil(crop), axis=0)
             sims_c, probs_c = self._score_batch(batch_c)
             idx_b = int(np.argmax(probs_c[0]))
@@ -438,15 +480,10 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             p_b = float(probs_c[0][idx_b])
             s_b = float(sims_c[0][idx_b])
             meta_b = self.taxonomy_by_fine.get(fc_b, {})
-            cat_b = meta_b.get("top_level_category")
-            if fc_b != "mixed_unidentifiable" and cat_b != WasteType.OTHER.value and p_b >= 0.55 and s_b >= 0.21:
-                findings.append((cat_b, fc_b, meta_b, p_b))
+            cat_b = meta_b.get("top_level_category", WasteType.OTHER.value)
+            crop_results.append((cat_b, fc_b, meta_b, p_b, s_b))
 
-        if len(findings) == 2 and findings[0][0] != findings[1][0]:
-            detected_names = [f[2].get("display_name", f[1]) for f in findings]
-            meta_list = [f[2] for f in findings]
-            return True, detected_names, meta_list
-        return False, [], []
+        return analyze_multicrop_disagreement(crop_results)
 
     def _build_hazard_warning(
         self,
@@ -574,8 +611,8 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             margin_threshold=self.cross_category_margin,
         )
 
-        # 1. Check for multiple distinct foreground waste items when cross-category competition exists
-        is_multiple, detected_objects, extra_metas = self._detect_multiple_objects(pil_img, sims, probs)
+        # 1. Check for multiple distinct foreground waste items via 2x2 multi-crop pass
+        is_multiple, detected_objects, extra_metas, detected_categories = self._detect_multiple_objects(pil_img, sims, probs)
         hazard_warning = self._build_hazard_warning(best_meta, top_3, extra_metas=extra_metas)
 
         if is_multiple:
@@ -586,7 +623,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
                 "waste_type": WasteType.OTHER.value,
                 "confidence": round(best_prob, 4),
                 "decision_status": "multiple_objects",
-                "confidence_label": "Multiple Objects Detected",
+                "confidence_label": "Multiple items detected",
                 "is_low_confidence": True,
                 "fine_class": "mixed_unidentifiable",
                 "india_bin": "Verification Required",
@@ -598,7 +635,8 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
                 "visible_condition": "multiple objects visible",
                 "multiple_objects": True,
                 "detected_objects": detected_objects,
-                "reasoning": f"Detected multiple distinct waste items ({obj_list}) across the frame.",
+                "detected_categories": detected_categories,
+                "reasoning": f"Detected multiple distinct waste items ({obj_list}) across the 2x2 image grid.",
                 "subtype": None,
                 "model_used": self.display_provider,
                 "model_version": self.model_version,

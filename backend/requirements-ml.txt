@@ -1,0 +1,9 @@
+# Optional ML training & text-embedding export dependencies (not required in production runtime)
+torch>=2.2.0
+open-clip-torch>=2.29.0
+scikit-learn>=1.5.0
+scipy>=1.13.0
+matplotlib>=3.9.0
+numpy>=1.26.0
+pillow>=11.0.0
+onnxruntime>=1.18.0

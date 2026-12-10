@@ -8,6 +8,7 @@ from app.services.clip_classifier import (
     CANONICAL_CATEGORIES,
     DEFAULT_PER_CATEGORY_THRESHOLDS,
     LocalCLIPWasteClassifier,
+    analyze_multicrop_disagreement,
     blend_category_probabilities,
     compute_hierarchical_category_probs,
     compute_linear_probe_probs,
@@ -108,10 +109,11 @@ def test_benchmark_regression_above_baseline():
     fix_ok = sum(1 for f, exp in expected_fixtures if clf.classify(fixtures / f, f)["waste_type"] == exp)
     assert fix_ok >= 8, f"Fixture accuracy regressed: {fix_ok}/9"
 
-    # 2. If eval_data/test is present locally, assert >= baseline 68.63%
+    # 2. If eval_data/test is present locally, assert answered accuracy >= 85% and coverage >= 70%
     eval_test_dir = Path(__file__).resolve().parent.parent / "eval" / "eval_data" / "test"
     if eval_test_dir.exists():
-        correct = 0
+        ans_correct = 0
+        ans_total = 0
         total = 0
         for cat_dir in eval_test_dir.iterdir():
             if not cat_dir.is_dir():
@@ -119,8 +121,38 @@ def test_benchmark_regression_above_baseline():
             for img in cat_dir.iterdir():
                 if img.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
                     total += 1
-                    if clf.classify(img, img.name)["waste_type"] == cat_dir.name:
-                        correct += 1
-        if total > 0:
-            acc = correct / total
-            assert acc >= 0.75, f"Test split accuracy {acc:.2%} fell below regression floor 75.0%"
+                    res = clf.classify(img, img.name)
+                    if res.get("is_low_confidence") or res.get("decision_status") in ("ambiguous", "multiple_objects"):
+                        continue
+                    ans_total += 1
+                    if res["waste_type"] == cat_dir.name:
+                        ans_correct += 1
+        if total > 0 and ans_total > 0:
+            cov = ans_total / total
+            acc = ans_correct / ans_total
+            assert cov >= 0.70, f"Coverage {cov:.2%} fell below 70.0%"
+            assert acc >= 0.85, f"Answered accuracy {acc:.2%} fell below 85.0%"
+
+
+def test_multicrop_disagreement_detection():
+    crop_results = [
+        ("Plastic", "plastic_bottle_pet", {"display_name": "PET Plastic Bottle"}, 0.85, 0.25),
+        ("E-Waste", "phone", {"display_name": "Smartphone"}, 0.78, 0.24),
+        ("Plastic", "plastic_bottle_pet", {"display_name": "PET Plastic Bottle"}, 0.62, 0.21),
+        ("Other", "mixed_unidentifiable", {"display_name": "Unclear"}, 0.50, 0.15),
+    ]
+    is_multi, names, _, cats = analyze_multicrop_disagreement(crop_results)
+    assert is_multi is True
+    assert "PET Plastic Bottle" in names
+    assert "Smartphone" in names
+    assert len(cats) == 2
+    assert {c["waste_type"] for c in cats} == {"Plastic", "E-Waste"}
+
+
+def test_leakage_assertion_blocks_real_world_test():
+    from ml.train_linear_probe import assert_no_real_world_leakage
+
+    rw_dir = Path(__file__).resolve().parent.parent / "eval" / "eval_data" / "real_world_test"
+    if rw_dir.exists():
+        with pytest.raises(AssertionError, match="leakage"):
+            assert_no_real_world_leakage([rw_dir])

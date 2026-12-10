@@ -1,5 +1,5 @@
 {
-  "model_version": "ecocycle-mobileclip2-s0-v1.1.0",
+  "model_version": "ecocycle-mobileclip2-s0-v1.2.0",
   "architecture": "MobileCLIP2-S0",
   "pretrained": "dfndr2b",
   "onnx_filename": "clip_vision_s0.onnx",
@@ -74,7 +74,7 @@
       "Organic": 0.3,
       "Plastic": 0.3,
       "Paper": 0.3,
-      "Glass": 0.3,
+      "Glass": 0.34,
       "Metal": 0.3,
       "E-Waste": 0.22,
       "Hazardous": 0.22,
@@ -86,5 +86,5 @@
   "linear_probe_filename": "clip_linear_probe.npz",
   "probe_blend_weight": 0.7,
   "probe_temperature": 1.0,
-  "calibrated_at": "2026-12-10T18:18:23.786364+00:00"
+  "calibrated_at": "2026-12-10T18:30:06.110519+00:00"
 }

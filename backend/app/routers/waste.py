@@ -177,6 +177,7 @@ async def identify_waste(
     visible_condition = classification.get("visible_condition")
     multiple_objects = bool(classification.get("multiple_objects", False))
     detected_objects = classification.get("detected_objects", []) or []
+    detected_categories = classification.get("detected_categories")
     reasoning = classification.get("reasoning")
     subtype = classification.get("subtype")
     fine_class = classification.get("fine_class")
@@ -254,6 +255,7 @@ async def identify_waste(
         "visible_condition": visible_condition,
         "multiple_objects": multiple_objects,
         "detected_objects": detected_objects,
+        "detected_categories": detected_categories,
         "reasoning": reasoning,
         "image_path": waste_report.image_path,
         "category": guidance.get("category"),
