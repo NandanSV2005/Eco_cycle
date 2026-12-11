@@ -50,6 +50,11 @@ export default function Footer({ onNavigate, onGoAdminLogin }) {
                   My Reports
                 </a>
               </li>
+              <li>
+                <a href="#impact-centers" className="footer-link" onClick={(e) => handleLinkClick(e, 'Impact & Centers')}>
+                  Impact & Recycling Centers
+                </a>
+              </li>
             </ul>
           </div>
 

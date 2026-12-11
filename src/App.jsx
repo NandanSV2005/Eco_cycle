@@ -217,6 +217,8 @@ export default function App() {
       resolved = 'Report Waste';
     } else if (['My Reports', 'View My Reports'].includes(tabName)) {
       resolved = 'My Reports';
+    } else if (['Impact & Centers', 'Impact', 'Recycling Centers'].includes(tabName)) {
+      resolved = 'Impact & Centers';
     } else if (['Learn & Recycle', 'Recycling Guide', 'Learn'].includes(tabName)) {
       resolved = 'Learn & Recycle';
     } else if (tabName === 'Support') {
@@ -255,7 +257,7 @@ export default function App() {
         ) : (
           <LoginRoleSelect
             onLoginSuccess={handleLoginSuccess}
-            onOpenAdminLogin={() => {
+            onGoAdminLogin={() => {
               setAuthRoute('admin-login');
               window.location.hash = '#admin-login';
             }}
@@ -360,7 +362,16 @@ export default function App() {
           </>
         )}
       </main>
-      <Footer onNavigate={handleCitizenNavigate} currentRole={currentRole} />
+      <Footer
+        onNavigate={handleCitizenNavigate}
+        onGoAdminLogin={() => {
+          authStorage.clear();
+          setCurrentRole(null);
+          setCurrentUser(null);
+          setAuthRoute('admin-login');
+          window.location.hash = '#admin-login';
+        }}
+      />
       <ToastNotice message={toastMessage} onClose={() => setToastMessage(null)} />
     </div>
   );
