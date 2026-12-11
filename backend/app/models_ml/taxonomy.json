@@ -1374,6 +1374,30 @@
       "environmental_impact": "Donating toys extends their lifecycle and prevents mixed-plastic and battery contamination in kerbside streams."
     },
     {
+      "fine_class": "non_waste_vehicle",
+      "display_name": "Vehicle / Automobile (Not Household Waste)",
+      "top_level_category": "Other",
+      "category": "Not Waste / Vehicle",
+      "india_bin": "Authorized Vehicle Scrapping / Not Household Waste",
+      "legacy_bin": "Not Household Waste",
+      "subtype": "Out-of-Scope / Motor Vehicle",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "Motor vehicles are not household waste. For end-of-life vehicles, use a Registered Vehicle Scrapping Facility (RVSF); route used tyres, batteries, and engine oil separately.",
+      "action_steps": [
+        "Vehicles cannot be processed via household wet/dry kerbside waste collection.",
+        "For end-of-life cars, bikes, or scooters, contact a government-authorized Registered Vehicle Scrapping Facility (RVSF).",
+        "If disposing of vehicle parts separately, take lead-acid batteries and used motor oil to hazardous collection and tyres to tyre dealers."
+      ],
+      "precautions": [
+        "Do not dump vehicle parts, oil filters, or tyres in household bins or open lots.",
+        "Never drain engine oil or coolant into street storm drains."
+      ],
+      "environmental_impact": "Authorized RVSF scrapping recovers 85%+ of steel/aluminium and safely contains toxic fluids, batteries, and airbags."
+    },
+    {
       "fine_class": "non_waste_human",
       "display_name": "Human / Person (Not Waste)",
       "top_level_category": "Other",

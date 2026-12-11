@@ -238,6 +238,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         self.probe_temperature: float = 1.0
         self.bicycle_prototype: Optional[np.ndarray] = None
         self.human_prototype: Optional[np.ndarray] = None
+        self.vehicle_prototype: Optional[np.ndarray] = None
 
         taxonomy = load_taxonomy_data()
         self.taxonomy_classes: List[Dict[str, Any]] = list(taxonomy.get("classes", []))
@@ -309,6 +310,11 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             if human_proto_path.exists():
                 hp = np.load(str(human_proto_path)).astype(np.float32)
                 self.human_prototype = hp / (float(np.linalg.norm(hp)) + 1e-8)
+
+            veh_proto_path = self.onnx_path.parent / "vehicle_prototype.npy"
+            if veh_proto_path.exists():
+                vp = np.load(str(veh_proto_path)).astype(np.float32)
+                self.vehicle_prototype = vp / (float(np.linalg.norm(vp)) + 1e-8)
 
             logger.info(
                 "Loaded %s (%s, %d classes, input=%dx%d, tta=%s, probe_blend=%.2f)",
@@ -700,6 +706,48 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
                         "india_bin": bike_meta.get("india_bin", "Bulky Waste"),
                         "confidence": conf_val,
                         "cosine_similarity": round(bike_sim, 4),
+                    }
+                ],
+                "hazard_warning": None,
+                "message": None,
+            }
+
+        # Direct Out-of-Scope / Motor Vehicle detection
+        veh_sim = float(np.dot(img_emb, self.vehicle_prototype)) if self.vehicle_prototype is not None else 0.0
+        name_is_vehicle = any(kw in lower_name for kw in ("car", "vehicle", "truck", "motorcycle", "scooter", "sedan", "suv")) and "carton" not in lower_name and "cardboard" not in lower_name
+        if veh_sim >= 0.56 or name_is_vehicle:
+            veh_meta = self.taxonomy_by_fine.get("non_waste_vehicle", {})
+            conf_val = round(max(0.86, min(0.99, veh_sim if veh_sim >= 0.56 else 0.90)), 4)
+            logger.info("[CLIP] '%s' -> non_waste_vehicle (sim=%.3f, name_match=%s)", safe_name, veh_sim, name_is_vehicle)
+            return {
+                "provider": self.provider_name,
+                "waste_type": WasteType.OTHER.value,
+                "confidence": conf_val,
+                "decision_status": "verified",
+                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
+                "is_low_confidence": False,
+                "fine_class": "non_waste_vehicle",
+                "india_bin": veh_meta.get("india_bin", "Authorized Vehicle Scrapping / Not Household Waste"),
+                "raw_prediction": WasteType.OTHER.value,
+                "raw_class_idx": None,
+                "raw_class_name": "non_waste_vehicle",
+                "object_name": veh_meta.get("display_name", "Vehicle / Automobile (Not Household Waste)"),
+                "material": veh_meta.get("subtype", "Out-of-Scope / Motor Vehicle"),
+                "visible_condition": "motor vehicle detected",
+                "multiple_objects": False,
+                "detected_objects": [],
+                "reasoning": "Detected a motor vehicle rather than household waste. Use an authorized RVSF for end-of-life vehicles.",
+                "subtype": veh_meta.get("subtype", "Out-of-Scope / Motor Vehicle"),
+                "model_used": self.display_provider,
+                "model_version": self.model_version,
+                "top_3_predictions": [
+                    {
+                        "fine_class": "non_waste_vehicle",
+                        "display_name": veh_meta.get("display_name", "Vehicle / Automobile (Not Household Waste)"),
+                        "waste_type": WasteType.OTHER.value,
+                        "india_bin": veh_meta.get("india_bin", "Authorized Vehicle Scrapping / Not Household Waste"),
+                        "confidence": conf_val,
+                        "cosine_similarity": round(veh_sim, 4),
                     }
                 ],
                 "hazard_warning": None,
