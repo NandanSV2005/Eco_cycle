@@ -1374,6 +1374,30 @@
       "environmental_impact": "Donating toys extends their lifecycle and prevents mixed-plastic and battery contamination in kerbside streams."
     },
     {
+      "fine_class": "non_waste_human",
+      "display_name": "Human / Person (Not Waste)",
+      "top_level_category": "Other",
+      "category": "Not Waste / Living Subject",
+      "india_bin": "Not Applicable — Not Waste",
+      "legacy_bin": "Not Waste",
+      "subtype": "Non-Waste Subject",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "No waste item detected — this photo shows a person rather than a waste item. Please scan a waste object instead.",
+      "action_steps": [
+        "Point the camera at a single waste item (bottle, carton, food scrap, battery, or e-waste) instead of a person.",
+        "Place the item on a plain surface with good lighting so it fills the frame.",
+        "You can also search any item by name using the Waste Scanner search bar."
+      ],
+      "precautions": [
+        "Do not submit personal portraits or selfies for municipal waste pickup.",
+        "If holding an item in your hand, zoom in closely on the waste item itself."
+      ],
+      "environmental_impact": "Accurate waste-only scans help keep municipal triage queues focused on real waste disposal and recycling."
+    },
+    {
       "fine_class": "mixed_unidentifiable",
       "display_name": "Mixed / Unidentifiable Waste",
       "top_level_category": "Other",

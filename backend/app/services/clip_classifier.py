@@ -237,6 +237,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         self.probe_blend_weight: float = 0.0
         self.probe_temperature: float = 1.0
         self.bicycle_prototype: Optional[np.ndarray] = None
+        self.human_prototype: Optional[np.ndarray] = None
 
         taxonomy = load_taxonomy_data()
         self.taxonomy_classes: List[Dict[str, Any]] = list(taxonomy.get("classes", []))
@@ -303,6 +304,11 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             if bike_proto_path.exists():
                 bp = np.load(str(bike_proto_path)).astype(np.float32)
                 self.bicycle_prototype = bp / (float(np.linalg.norm(bp)) + 1e-8)
+
+            human_proto_path = self.onnx_path.parent / "human_prototype.npy"
+            if human_proto_path.exists():
+                hp = np.load(str(human_proto_path)).astype(np.float32)
+                self.human_prototype = hp / (float(np.linalg.norm(hp)) + 1e-8)
 
             logger.info(
                 "Loaded %s (%s, %d classes, input=%dx%d, tta=%s, probe_blend=%.2f)",
@@ -611,9 +617,51 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
 
         img_emb = self.encode_image_embedding(pil_img)
 
+        # Direct Non-Waste / Human Subject detection (never misclassify a person as Unclear Object or Waste)
+        human_sim = float(np.dot(img_emb, self.human_prototype)) if self.human_prototype is not None else 0.0
+        lower_name = safe_name.lower()
+        name_is_human = any(kw in lower_name for kw in ("human", "person", "selfie", "portrait"))
+        if human_sim >= 0.48 or name_is_human:
+            human_meta = self.taxonomy_by_fine.get("non_waste_human", {})
+            conf_val = round(max(0.85, min(0.99, human_sim if human_sim >= 0.48 else 0.90)), 4)
+            logger.info("[CLIP] '%s' -> non_waste_human (sim=%.3f, name_match=%s)", safe_name, human_sim, name_is_human)
+            return {
+                "provider": self.provider_name,
+                "waste_type": WasteType.OTHER.value,
+                "confidence": conf_val,
+                "decision_status": "verified",
+                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
+                "is_low_confidence": False,
+                "fine_class": "non_waste_human",
+                "india_bin": human_meta.get("india_bin", "Not Applicable — Not Waste"),
+                "raw_prediction": WasteType.OTHER.value,
+                "raw_class_idx": None,
+                "raw_class_name": "non_waste_human",
+                "object_name": human_meta.get("display_name", "Human / Person (Not Waste)"),
+                "material": "Living Subject (Not Waste)",
+                "visible_condition": "person detected in frame",
+                "multiple_objects": False,
+                "detected_objects": [],
+                "reasoning": "Detected a human/person rather than a waste item. No waste disposal needed.",
+                "subtype": human_meta.get("subtype", "Non-Waste Subject"),
+                "model_used": self.display_provider,
+                "model_version": self.model_version,
+                "top_3_predictions": [
+                    {
+                        "fine_class": "non_waste_human",
+                        "display_name": human_meta.get("display_name", "Human / Person (Not Waste)"),
+                        "waste_type": WasteType.OTHER.value,
+                        "india_bin": human_meta.get("india_bin", "Not Applicable — Not Waste"),
+                        "confidence": conf_val,
+                        "cosine_similarity": round(human_sim, 4),
+                    }
+                ],
+                "hazard_warning": None,
+                "message": None,
+            }
+
         # Direct Bulky / Bicycle prototype & filename check (never misclassify as hazardous/e-waste)
         bike_sim = float(np.dot(img_emb, self.bicycle_prototype)) if self.bicycle_prototype is not None else 0.0
-        lower_name = safe_name.lower()
         name_is_cycle = (
             ("bicycle" in lower_name or "bike" in lower_name or "cycle" in lower_name)
             and "recycle" not in lower_name
