@@ -170,6 +170,12 @@ export default function WasteScanner({ onNavigateToReport }) {
   const [errorMessage, setErrorMessage] = useState('');
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const cameraStreamRef = useRef(null);
+
+  // Live camera capture modal state
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState('');
 
   // Text item search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -187,6 +193,80 @@ export default function WasteScanner({ onNavigateToReport }) {
   const [feedbackNotes, setFeedbackNotes] = useState('');
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState(null);
+
+  const stopCameraStream = () => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+      cameraStreamRef.current = null;
+    }
+  };
+
+  const closeCameraModal = () => {
+    stopCameraStream();
+    setCameraOpen(false);
+    setCameraError('');
+  };
+
+  const openCameraModal = async () => {
+    setErrorMessage('');
+    setCameraError('');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      cameraInputRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      setCameraOpen(true);
+    } catch (err) {
+      console.warn('Camera getUserMedia unavailable:', err);
+      setCameraError(
+        'Camera permission denied or no webcam found. You can still upload a photo below.'
+      );
+      cameraInputRef.current?.click();
+    }
+  };
+
+  useEffect(() => {
+    if (cameraOpen && videoRef.current && cameraStreamRef.current) {
+      videoRef.current.srcObject = cameraStreamRef.current;
+    }
+  }, [cameraOpen]);
+
+  useEffect(() => {
+    return () => stopCameraStream();
+  }, []);
+
+  const handleCapturePhoto = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setCameraError('Camera stream is still initializing. Please wait a moment.');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setCameraError('Could not capture frame from camera.');
+          return;
+        }
+        const file = new File([blob], `camera_capture_${Date.now()}.jpg`, {
+          type: 'image/jpeg',
+        });
+        closeCameraModal();
+        handleFileSelect(file);
+      },
+      'image/jpeg',
+      0.92
+    );
+  };
 
   const handleFileSelect = (file) => {
     if (!file) return;
@@ -591,7 +671,7 @@ export default function WasteScanner({ onNavigateToReport }) {
                   <UploadCloud size={16} />
                   <span>Browse Image</span>
                 </Button>
-                <Button variant="coral" onClick={() => cameraInputRef.current?.click()}>
+                <Button variant="coral" onClick={openCameraModal}>
                   <Camera size={16} />
                   <span>Use Camera</span>
                 </Button>
@@ -1040,6 +1120,54 @@ export default function WasteScanner({ onNavigateToReport }) {
             onChange={(e) => setFeedbackNotes(e.target.value)}
           />
         </form>
+      </Modal>
+
+      {/* Live Camera Capture Modal */}
+      <Modal
+        open={cameraOpen}
+        onClose={closeCameraModal}
+        title="Capture Waste Photo"
+        description="Center the waste item in frame and click Capture Photo."
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeCameraModal}>
+              Cancel
+            </Button>
+            <Button variant="coral" onClick={handleCapturePhoto}>
+              <Camera size={16} />
+              <span>Capture Photo</span>
+            </Button>
+          </>
+        }
+      >
+        <div style={{ display: 'grid', gap: '0.75rem' }}>
+          {cameraError && (
+            <div className="ui-alert ui-alert-error" role="alert">
+              <AlertCircle size={18} style={{ flexShrink: 0 }} />
+              <span>{cameraError}</span>
+            </div>
+          )}
+          <div
+            style={{
+              width: '100%',
+              borderRadius: 'var(--radius-md)',
+              overflow: 'hidden',
+              background: '#0F172A',
+              aspectRatio: '4 / 3',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </div>
+        </div>
       </Modal>
     </section>
   );
