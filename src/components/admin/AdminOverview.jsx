@@ -31,6 +31,7 @@ export default function AdminOverview({ onSelectSection, onOverviewLoaded }) {
   const [trend, setTrend] = useState([]);
   const [categories, setCategories] = useState([]);
   const [funnel, setFunnel] = useState([]);
+  const [latestWasteReports, setLatestWasteReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,16 +39,18 @@ export default function AdminOverview({ onSelectSection, onOverviewLoaded }) {
     setLoading(true);
     setError('');
     try {
-      const [ov, tr, cat, fn] = await Promise.all([
+      const [ov, tr, cat, fn, wr] = await Promise.all([
         adminApi.getOverview(),
         adminApi.getTrend('30d'),
         adminApi.getWasteByCategory(),
         adminApi.getStatusFunnel(),
+        adminApi.getWasteReports({ page: 1, limit: 6 }).catch(() => ({ items: [] })),
       ]);
       setOverview(ov);
       setTrend(Array.isArray(tr) ? tr : []);
       setCategories(Array.isArray(cat) ? cat : []);
       setFunnel(Array.isArray(fn) ? fn : []);
+      setLatestWasteReports(Array.isArray(wr) ? wr : wr?.items || []);
       onOverviewLoaded?.(ov);
     } catch (err) {
       setError(err.message || 'Failed to load admin overview.');
@@ -293,7 +296,9 @@ export default function AdminOverview({ onSelectSection, onOverviewLoaded }) {
                   borderRadius: 'var(--radius-sm)',
                   background: 'var(--cream-50)',
                   border: 'var(--glass-border)',
+                  cursor: 'pointer',
                 }}
+                onClick={() => onSelectSection?.('requests')}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                   <strong>CR-{r.id}</strong>
@@ -303,6 +308,55 @@ export default function AdminOverview({ onSelectSection, onOverviewLoaded }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                   <span className="text-muted" style={{ fontSize: '0.8rem' }}>{formatDate(r.requested_at)}</span>
                   <StatusPill status={r.status} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </GlassPanel>
+
+      <GlassPanel className="card-pad">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
+          <h2 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Latest Waste Report Cases (AI Scans)</h2>
+          <Button variant="secondary" size="sm" onClick={() => onSelectSection?.('reports')}>
+            View All Waste Reports
+          </Button>
+        </div>
+        {latestWasteReports.length === 0 ? (
+          <EmptyState title="No waste report cases yet" description="Citizen AI waste scans and reports will appear here." />
+        ) : (
+          <div style={{ display: 'grid', gap: '0.5rem' }}>
+            {latestWasteReports.map((rep) => (
+              <div
+                key={rep.id}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--cream-50)',
+                  border: 'var(--glass-border)',
+                  cursor: 'pointer',
+                }}
+                onClick={() => onSelectSection?.('reports')}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <strong>WR-{rep.id}</strong>
+                  <Badge tone={rep.is_low_confidence ? 'amber' : 'eco'} dot={false}>
+                    {rep.waste_type || 'Other'}
+                  </Badge>
+                  <span style={{ fontSize: '0.88rem' }}>
+                    {rep.fine_class || 'Unclassified'} {rep.india_bin ? `· ${rep.india_bin}` : ''}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <span className="text-muted" style={{ fontSize: '0.8rem' }}>{formatDate(rep.created_at)}</span>
+                  <Badge tone={rep.is_low_confidence ? 'amber' : 'navy'} dot={false}>
+                    {formatPercent(rep.confidence)}
+                  </Badge>
                 </div>
               </div>
             ))}
