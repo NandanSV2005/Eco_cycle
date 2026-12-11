@@ -63,7 +63,12 @@ export const authStorage = {
 function buildQuery(params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '' && value !== 'All') {
+    if (
+      value !== undefined &&
+      value !== null &&
+      value !== '' &&
+      String(value).toLowerCase() !== 'all'
+    ) {
       query.append(key, String(value));
     }
   });
@@ -332,8 +337,14 @@ export const adminApi = {
       typeof options === 'string'
         ? { status: options }
         : {
-            status: options?.status ? String(options.status).toLowerCase() : undefined,
-            waste_type: options?.waste_type,
+            status:
+              options?.status && String(options.status).toLowerCase() !== 'all'
+                ? String(options.status).toLowerCase()
+                : undefined,
+            waste_type:
+              options?.waste_type && String(options.waste_type).toLowerCase() !== 'all'
+                ? options.waste_type
+                : undefined,
             from_date: options?.from_date,
             to_date: options?.to_date,
             search: options?.search,
