@@ -346,7 +346,7 @@ export default function WasteScanner({ onNavigateToReport }) {
     setSelectedSearchItem(null);
 
     try {
-      const res = await wasteApi.search(q, 12);
+      const res = await wasteApi.search(q, 24);
       const items = Array.isArray(res) ? res : res?.results || res?.items || [];
       setSearchResults(items);
       if (items.length > 0) {
@@ -530,7 +530,8 @@ export default function WasteScanner({ onNavigateToReport }) {
             <div style={{ marginTop: '1.25rem', display: 'grid', gap: '1rem' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {searchResults.map((item, idx) => {
-                  const title = item.item || item.name || item.fine_class || `Result ${idx + 1}`;
+                  const title = item.item_name || item.item || item.name || item.fine_class || `Result ${idx + 1}`;
+                  const catLabel = item.waste_type || item.category || '';
                   const isSelected = selectedSearchItem === item;
                   return (
                     <button
@@ -539,7 +540,12 @@ export default function WasteScanner({ onNavigateToReport }) {
                       onClick={() => setSelectedSearchItem(item)}
                       className={`ui-btn ui-btn-sm ${isSelected ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
                     >
-                      {title}
+                      <span>{title}</span>
+                      {catLabel && (
+                        <span style={{ opacity: 0.78, fontSize: '0.78em', marginLeft: 4 }}>
+                          ({catLabel})
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -550,10 +556,11 @@ export default function WasteScanner({ onNavigateToReport }) {
                   <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.75rem' }}>
                     <div>
                       <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-                        {selectedSearchItem.item || selectedSearchItem.name || selectedSearchItem.fine_class}
+                        {selectedSearchItem.item_name || selectedSearchItem.item || selectedSearchItem.name || selectedSearchItem.fine_class}
                       </h3>
                       <span className="text-muted" style={{ fontSize: '0.85rem' }}>
                         Category: {selectedSearchItem.waste_type || selectedSearchItem.category || 'General'}
+                        {selectedSearchItem.subtype ? ` · ${selectedSearchItem.subtype}` : ''}
                       </span>
                     </div>
                     <Badge tone={getBbmpTone(selectedSearchItem.india_bin || selectedSearchItem.recommended_bin)}>
@@ -561,18 +568,36 @@ export default function WasteScanner({ onNavigateToReport }) {
                     </Badge>
                   </div>
                   <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
-                    {selectedSearchItem.disposal_method || selectedSearchItem.guidance || selectedSearchItem.notes || 'Follow stream-specific disposal guidelines.'}
+                    {selectedSearchItem.india_notes || selectedSearchItem.disposal_method || selectedSearchItem.guidance || selectedSearchItem.notes || 'Follow stream-specific disposal guidelines.'}
                   </p>
-                  {Array.isArray(selectedSearchItem.do) && selectedSearchItem.do.length > 0 && (
-                    <ul className="guidance-list">
-                      {selectedSearchItem.do.map((step, i) => (
-                        <li key={i}>
-                          <CheckCircle2 size={15} className="text-eco" style={{ flexShrink: 0, marginTop: 3 }} />
-                          <span>{step}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {(() => {
+                    const doSteps = Array.isArray(selectedSearchItem.do_steps) ? selectedSearchItem.do_steps : (Array.isArray(selectedSearchItem.do) ? selectedSearchItem.do : []);
+                    const dontSteps = Array.isArray(selectedSearchItem.dont_steps) ? selectedSearchItem.dont_steps : (Array.isArray(selectedSearchItem.dont) ? selectedSearchItem.dont : []);
+                    return (
+                      <>
+                        {doSteps.length > 0 && (
+                          <ul className="guidance-list" style={{ marginBottom: dontSteps.length > 0 ? '0.6rem' : 0 }}>
+                            {doSteps.map((step, i) => (
+                              <li key={`do-${i}`}>
+                                <CheckCircle2 size={15} className="text-eco" style={{ flexShrink: 0, marginTop: 3 }} />
+                                <span>{step}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {dontSteps.length > 0 && (
+                          <ul className="guidance-list">
+                            {dontSteps.map((step, i) => (
+                              <li key={`dont-${i}`}>
+                                <AlertCircle size={15} style={{ color: 'var(--danger-500, #dc2626)', flexShrink: 0, marginTop: 3 }} />
+                                <span>{step}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Card>
               )}
             </div>

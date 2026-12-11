@@ -6,6 +6,7 @@ enrichment across 330+ common household and street waste items, backed by the
 """
 import json
 import logging
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -119,7 +120,7 @@ def search_knowledge_base(
             score += 45
         elif q in fine or q in wtype:
             score += 30
-        elif q in notes:
+        elif re.search(rf"\b{re.escape(q)}", notes):
             score += 15
         elif len(tokens) > 1:
             haystack = " ".join([name, *aliases, fine, wtype, notes])
@@ -136,7 +137,82 @@ def search_knowledge_base(
             scored.append((score, entry))
 
     scored.sort(key=lambda pair: (-pair[0], pair[1]["item_name"]))
-    return [entry for _, entry in scored[:limit]]
+    return _diversify_by_category(scored, limit)
+
+
+def _diversify_by_category(
+    scored: List[tuple[int, Dict[str, Any]]],
+    limit: int,
+) -> List[Dict[str, Any]]:
+    """Return top results interleaved across waste categories and fine classes.
+
+    Prevents a single category (e.g. Glass bottles sorted alphabetically as
+    'Amber...' / 'Brown...') from crowding out Plastic, Metal, or Hazardous
+    matches for broad queries like 'bottle', 'cup', 'bag', or 'box'.
+    """
+    if len(scored) <= 1 or limit <= 1:
+        return [entry for _, entry in scored[:limit]]
+
+    results: List[Dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+
+    # Exact name/alias matches always come first.
+    remainder: List[tuple[int, Dict[str, Any]]] = []
+    for score, entry in scored:
+        if score >= 100 and len(results) < limit:
+            slug = entry.get("slug") or entry.get("item_name")
+            if slug not in seen_slugs:
+                seen_slugs.add(slug)
+                results.append(entry)
+        else:
+            remainder.append((score, entry))
+
+    if len(results) >= limit or not remainder:
+        return results[:limit]
+
+    # Group remaining matches by waste_type, ordering within each category so
+    # distinct fine_class subtypes surface before repeating the same subtype.
+    by_type: Dict[str, List[Dict[str, Any]]] = {}
+    type_best_score: Dict[str, int] = {}
+    for score, entry in remainder:
+        wtype = entry.get("waste_type") or "Other"
+        by_type.setdefault(wtype, []).append(entry)
+        if wtype not in type_best_score or score > type_best_score[wtype]:
+            type_best_score[wtype] = score
+
+    ordered_queues: Dict[str, List[Dict[str, Any]]] = {}
+    for wtype, entries in by_type.items():
+        by_fine: Dict[str, List[Dict[str, Any]]] = {}
+        for e in entries:
+            fc = e.get("fine_class") or ""
+            by_fine.setdefault(fc, []).append(e)
+        interleaved_fine: List[Dict[str, Any]] = []
+        fine_keys = list(by_fine.keys())
+        while any(by_fine[k] for k in fine_keys):
+            for k in fine_keys:
+                if by_fine[k]:
+                    interleaved_fine.append(by_fine[k].pop(0))
+        ordered_queues[wtype] = interleaved_fine
+
+    ordered_types = sorted(
+        ordered_queues.keys(),
+        key=lambda wt: (-type_best_score[wt], wt),
+    )
+
+    while len(results) < limit and any(ordered_queues[wt] for wt in ordered_types):
+        for wt in ordered_types:
+            if len(results) >= limit:
+                break
+            queue = ordered_queues[wt]
+            while queue:
+                candidate = queue.pop(0)
+                slug = candidate.get("slug") or candidate.get("item_name")
+                if slug not in seen_slugs:
+                    seen_slugs.add(slug)
+                    results.append(candidate)
+                    break
+
+    return results[:limit]
 
 
 def enrich_with_knowledge_base(

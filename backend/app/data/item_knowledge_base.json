@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "count": 333,
+  "count": 348,
   "items": [
     {
       "slug": "mineral-water-bottle-pet",
@@ -9470,6 +9470,434 @@
       "is_hazardous": false,
       "india_notes": "Donate usable prescription glasses; broken mixed frames go to Reject-to-Landfill.",
       "environmental_impact": "Verifying unknown items prevents cross-contamination and keeps hazardous items out of municipal recycling streams."
+    },
+    {
+      "slug": "stainless-steel-water-bottle",
+      "item_name": "Stainless Steel Water Bottle / Thermos",
+      "aliases": [
+        "steel bottle",
+        "metal water bottle",
+        "insulated flask",
+        "thermos",
+        "milton bottle",
+        "cello bottle",
+        "steel flask"
+      ],
+      "fine_class": "metal_scrap",
+      "waste_type": "Metal",
+      "category": "Recyclable Waste",
+      "india_bin": "Dry Recyclable (Blue Bin)",
+      "recommended_bin": "Dry Waste / Metal Recycling",
+      "subtype": "Stainless Steel",
+      "do_steps": [
+        "Empty any remaining liquid, rinse, and remove silicone/plastic gaskets or lids if detachable.",
+        "Donate or reuse if still watertight; if dented or broken, place in the Blue Dry Recyclable bin or sell to a local kabadiwala."
+      ],
+      "dont_steps": [
+        "Do not throw reusable stainless steel bottles in wet/organic waste.",
+        "Do not crush vacuum-insulated flasks with pressurized tools."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Clean stainless steel bottles and flasks have high scrap value with kabadiwalas; recycle in the Blue Dry Recyclable stream.",
+      "environmental_impact": "Recycling stainless steel recovers nickel and chromium and saves up to 65% of the energy needed for primary steelmaking."
+    },
+    {
+      "slug": "copper-water-bottle",
+      "item_name": "Copper Water Bottle / Vessel",
+      "aliases": [
+        "copper bottle",
+        "tamra bottle",
+        "copper flask",
+        "metal bottle"
+      ],
+      "fine_class": "metal_scrap",
+      "waste_type": "Metal",
+      "category": "Recyclable Waste",
+      "india_bin": "Dry Recyclable (Blue Bin)",
+      "recommended_bin": "Dry Waste / Metal Recycling",
+      "subtype": "Copper Metal",
+      "do_steps": [
+        "Empty and dry the bottle; remove any rubber washer in the cap.",
+        "Hand over to a local scrap dealer (kabadiwala) or place in Dry Recyclable metal collection."
+      ],
+      "dont_steps": [
+        "Do not discard in wet/mixed garbage."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Copper is one of the highest-value recyclable metals; hand over directly to a kabadiwala or dry-waste center.",
+      "environmental_impact": "Recycling copper uses up to 85% less energy than mining and refining new copper ore."
+    },
+    {
+      "slug": "stainless-steel-tiffin-utensils",
+      "item_name": "Stainless Steel Lunchbox / Tiffin / Plate",
+      "aliases": [
+        "steel tiffin",
+        "steel dabba",
+        "steel plate",
+        "steel tumbler",
+        "steel spoon",
+        "metal utensil"
+      ],
+      "fine_class": "metal_scrap",
+      "waste_type": "Metal",
+      "category": "Recyclable Waste",
+      "india_bin": "Dry Recyclable (Blue Bin)",
+      "recommended_bin": "Dry Waste / Metal Recycling",
+      "subtype": "Stainless Steel Utensils",
+      "do_steps": [
+        "Wash off food grease and dry thoroughly.",
+        "Donate usable tiffins or recycle damaged steelware via Dry Recyclable / kabadiwala."
+      ],
+      "dont_steps": [
+        "Do not dispose of steelware in wet organic waste."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Clean steel utensils and tiffin boxes are 100% recyclable in dry metal scrap.",
+      "environmental_impact": "Steel can be recycled indefinitely without losing strength or quality."
+    },
+    {
+      "slug": "reusable-plastic-sports-bottle",
+      "item_name": "Reusable Plastic Water / Shaker Bottle",
+      "aliases": [
+        "gym shaker bottle",
+        "plastic sipper",
+        "tupperware bottle",
+        "sports water bottle",
+        "bpa free plastic bottle"
+      ],
+      "fine_class": "plastic_container_hdpe",
+      "waste_type": "Plastic",
+      "category": "Recyclable Waste",
+      "india_bin": "Dry Recyclable (Blue Bin)",
+      "recommended_bin": "Dry Waste / Plastic Recycling",
+      "subtype": "Rigid Plastic (#2 HDPE / #5 PP)",
+      "do_steps": [
+        "Empty, rinse out protein/drink residue, and dry.",
+        "Place in the Blue Dry Recyclable bin."
+      ],
+      "dont_steps": [
+        "Do not put in wet waste or burn."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Check the resin code (#2 HDPE or #5 PP) on the base, rinse clean, and place in the Blue Dry Recyclable bin.",
+      "environmental_impact": "Recycling rigid #2/#5 plastic bottles keeps durable polymers out of landfills."
+    },
+    {
+      "slug": "plastic-spray-bottle",
+      "item_name": "Plastic Trigger Spray Bottle",
+      "aliases": [
+        "spray bottle",
+        "cleaning spray bottle",
+        "colin bottle",
+        "sanitizer spray bottle"
+      ],
+      "fine_class": "plastic_container_hdpe",
+      "waste_type": "Plastic",
+      "category": "Recyclable Waste",
+      "india_bin": "Dry Recyclable (Blue Bin)",
+      "recommended_bin": "Dry Waste / Plastic Recycling",
+      "subtype": "Rigid Plastic (#2 HDPE / #1 PET)",
+      "do_steps": [
+        "Use up remaining household cleaner and rinse the bottle.",
+        "Unscrew the trigger nozzle (mixed plastic/metal spring) and recycle the clean bottle in the Blue Dry bin."
+      ],
+      "dont_steps": [
+        "Do not recycle bottles that held pesticides or corrosive acids in regular dry waste."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Separate the trigger sprayer from the bottle body before placing in Dry Recyclable waste.",
+      "environmental_impact": "Removing mixed-material trigger pumps prevents contamination in plastic bottle recycling."
+    },
+    {
+      "slug": "pesticide-chemical-bottle",
+      "item_name": "Pesticide / Chemical / Acid Bottle",
+      "aliases": [
+        "chemical bottle",
+        "pesticide bottle",
+        "insecticide bottle",
+        "harpic acid bottle",
+        "bleach bottle"
+      ],
+      "fine_class": "paint_chemical_container",
+      "waste_type": "Hazardous",
+      "category": "Hazardous Waste",
+      "india_bin": "Hazardous / Domestic Reject (Red Bin)",
+      "recommended_bin": "Hazardous Waste Collection Center",
+      "subtype": "Chemical Container",
+      "do_steps": [
+        "Keep the cap tightly sealed with original label intact.",
+        "Hand over to a BBMP Domestic Hazardous Waste drop-off or authorized hazardous collector."
+      ],
+      "dont_steps": [
+        "Never pour leftover pesticides or strong acids down household drains.",
+        "Do not mix chemical bottles with recyclable PET/HDPE plastic bottles."
+      ],
+      "recyclable": false,
+      "is_hazardous": true,
+      "india_notes": "Empty or partially full chemical/pesticide bottles must go to Domestic Hazardous Waste (Red stream), not dry recycling.",
+      "environmental_impact": "Preventing chemical bottles from entering general recycling protects sanitation workers and waterways."
+    },
+    {
+      "slug": "areca-leaf-banana-leaf-plate",
+      "item_name": "Areca Leaf / Banana Leaf Plate",
+      "aliases": [
+        "leaf plate",
+        "patravali",
+        "dona",
+        "eco plate",
+        "biodegradable plate"
+      ],
+      "fine_class": "garden_waste",
+      "waste_type": "Organic",
+      "category": "Biodegradable Waste",
+      "india_bin": "Wet / Organic (Green Bin)",
+      "recommended_bin": "Wet Waste / Composting",
+      "subtype": "Plant-Fiber Tableware",
+      "do_steps": [
+        "Scrape off excess oily food and break plates into smaller pieces.",
+        "Place in the Green Wet/Organic bin for composting."
+      ],
+      "dont_steps": [
+        "Do not confuse plastic-coated paper plates with pure areca/banana leaf plates."
+      ],
+      "recyclable": false,
+      "is_hazardous": false,
+      "india_notes": "Pure areca palm and banana leaf plates are 100% compostable in the Green Wet Waste bin.",
+      "environmental_impact": "Composting leaf plates returns plant nutrients to soil and replaces single-use styrofoam."
+    },
+    {
+      "slug": "bulky-bicycle-cycle",
+      "item_name": "Bicycle / Cycle (Bulky Item)",
+      "aliases": [
+        "cycle",
+        "bicycle",
+        "bike",
+        "mountain bike",
+        "kids cycle"
+      ],
+      "fine_class": "bulky_bicycle",
+      "waste_type": "Other",
+      "category": "Bulky / Non-Household Waste",
+      "india_bin": "Bulky Waste / Reuse / Scrap",
+      "recommended_bin": "Reuse / Donate / Authorized Scrap Dealer",
+      "subtype": "Bulky Metal & Rubber Item",
+      "do_steps": [
+        "Donate working or repairable bicycles to local schools, NGOs, or community repair drives.",
+        "If unusable, hand over to a metal scrap dealer (kabadiwala) or schedule a BBMP bulky-waste pickup."
+      ],
+      "dont_steps": [
+        "Do not leave bicycles in kerbside wet/dry bins."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Bicycles are bulky metal/rubber items: repair, donate, or sell to a kabadiwala for frame recycling.",
+      "environmental_impact": "Extending a bicycle's life or recycling its steel/aluminium frame avoids significant manufacturing emissions."
+    },
+    {
+      "slug": "bulky-furniture-chair-table",
+      "item_name": "Furniture (Chair / Table / Sofa)",
+      "aliases": [
+        "wooden chair",
+        "plastic chair",
+        "broken table",
+        "sofa",
+        "cupboard",
+        "furniture"
+      ],
+      "fine_class": "bulky_furniture",
+      "waste_type": "Other",
+      "category": "Bulky / Non-Household Waste",
+      "india_bin": "Bulky Waste / Reuse Center",
+      "recommended_bin": "Bulky Waste Pickup / Donate",
+      "subtype": "Bulky Household Furniture",
+      "do_steps": [
+        "Donate usable furniture to local charities or resale platforms.",
+        "For broken furniture, book a municipal bulky-waste pickup or dismantle wood/metal parts for recycling."
+      ],
+      "dont_steps": [
+        "Do not dump furniture beside street bins or burn treated wood."
+      ],
+      "recyclable": false,
+      "is_hazardous": false,
+      "india_notes": "Schedule a BBMP bulky-waste collection or donate usable pieces locally.",
+      "environmental_impact": "Reusing furniture keeps treated wood, foam, and upholstery out of landfills."
+    },
+    {
+      "slug": "bulky-mattress-bed",
+      "item_name": "Old Mattress / Foam Bed",
+      "aliases": [
+        "mattress",
+        "foam bed",
+        "spring mattress",
+        "coir mattress"
+      ],
+      "fine_class": "bulky_mattress",
+      "waste_type": "Other",
+      "category": "Bulky / Non-Household Waste",
+      "india_bin": "Bulky Waste Pickup",
+      "recommended_bin": "Bulky Waste / Mattress Recycler",
+      "subtype": "Bulky Foam & Textile",
+      "do_steps": [
+        "Check if the brand offers a take-back/exchange program when buying a new mattress.",
+        "Otherwise schedule a municipal bulky-waste pickup."
+      ],
+      "dont_steps": [
+        "Do not burn foam mattresses or dump them in open drains."
+      ],
+      "recyclable": false,
+      "is_hazardous": false,
+      "india_notes": "Book a bulky-waste collection slot or use mattress recycler/exchange programs.",
+      "environmental_impact": "Proper mattress dismantling recovers steel springs and coir/foam safely."
+    },
+    {
+      "slug": "bulky-large-home-appliance",
+      "item_name": "Large Home Appliance (Fridge / Washing Machine / AC)",
+      "aliases": [
+        "refrigerator",
+        "fridge",
+        "washing machine",
+        "air conditioner",
+        "microwave",
+        "oven"
+      ],
+      "fine_class": "bulky_large_appliance",
+      "waste_type": "Other",
+      "category": "Bulky / E-Waste Exchange",
+      "india_bin": "Authorized E-Waste / Brand Exchange",
+      "recommended_bin": "Authorized E-Waste Recycler",
+      "subtype": "Large White Goods",
+      "do_steps": [
+        "Use manufacturer/retailer exchange or take-back schemes.",
+        "Hand over to a CPCB/KSPCB-authorized e-waste recycler so refrigerants are safely recovered."
+      ],
+      "dont_steps": [
+        "Never cut refrigerant pipes or dump refrigerators with general garbage."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Large appliances contain refrigerants and metals; use authorized e-waste collection or brand take-back.",
+      "environmental_impact": "Safe refrigerant recovery prevents potent greenhouse gases from escaping into the atmosphere."
+    },
+    {
+      "slug": "bulky-vehicle-tyre",
+      "item_name": "Vehicle Tyre / Rubber Tube",
+      "aliases": [
+        "tyre",
+        "tire",
+        "car tyre",
+        "bike tyre",
+        "bicycle tyre",
+        "rubber tube"
+      ],
+      "fine_class": "bulky_tyre",
+      "waste_type": "Other",
+      "category": "Bulky / Rubber Waste",
+      "india_bin": "Tyre Shop / Bulky Waste",
+      "recommended_bin": "Authorized Tyre Recycler",
+      "subtype": "Vulcanized Rubber",
+      "do_steps": [
+        "Leave worn tyres at the tyre shop/service center for authorized rubber recycling.",
+        "Schedule bulky pickup for old tyres stored at home."
+      ],
+      "dont_steps": [
+        "Never burn tyres; burning rubber emits toxic dioxins and heavy soot.",
+        "Do not leave tyres outdoors where rainwater pools and breeds mosquitoes."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Return used tyres to tyre dealers or authorized crumb-rubber recyclers.",
+      "environmental_impact": "Recycled tyres are turned into crumb rubber for roads and playground surfaces."
+    },
+    {
+      "slug": "bulky-sports-equipment",
+      "item_name": "Sports Equipment (Racket / Bat / Helmet)",
+      "aliases": [
+        "badminton racket",
+        "tennis racket",
+        "cricket bat",
+        "football",
+        "helmet",
+        "sports gear"
+      ],
+      "fine_class": "bulky_sports_equipment",
+      "waste_type": "Other",
+      "category": "Bulky / Reuse Item",
+      "india_bin": "Donate / Dry Reject",
+      "recommended_bin": "Reuse / Donate / Bulky Waste",
+      "subtype": "Composite Sports Gear",
+      "do_steps": [
+        "Donate usable rackets, bats, or balls to schools and sports clubs.",
+        "Dispose of broken composite gear in dry reject/bulky waste."
+      ],
+      "dont_steps": [
+        "Do not put carbon-fiber or composite rackets in wet waste."
+      ],
+      "recyclable": false,
+      "is_hazardous": false,
+      "india_notes": "Most sports gear is composite material; prioritize donation or reuse before disposal.",
+      "environmental_impact": "Donating usable sports equipment extends product life and reduces composite landfill waste."
+    },
+    {
+      "slug": "bulky-toys-games",
+      "item_name": "Kids Toys (Plastic / Wooden / Plush)",
+      "aliases": [
+        "broken toy",
+        "kids toys",
+        "plastic toy",
+        "doll",
+        "action figure",
+        "soft toy"
+      ],
+      "fine_class": "bulky_toys",
+      "waste_type": "Other",
+      "category": "Reuse / Non-Household Waste",
+      "india_bin": "Donate / Dry Reject (Remove Batteries)",
+      "recommended_bin": "Donate / Dry Waste",
+      "subtype": "Mixed Toy Materials",
+      "do_steps": [
+        "Remove any batteries first and dispose of batteries in Hazardous/E-Waste.",
+        "Donate intact toys; place broken non-electronic toys in dry reject waste."
+      ],
+      "dont_steps": [
+        "Never discard battery-operated toys with batteries still inside."
+      ],
+      "recyclable": false,
+      "is_hazardous": false,
+      "india_notes": "Always remove batteries from electronic toys before donating or disposing.",
+      "environmental_impact": "Removing batteries prevents toxic heavy-metal leaks in waste streams."
+    },
+    {
+      "slug": "non-waste-motor-vehicle",
+      "item_name": "Motor Vehicle (Car / Scooter / Motorcycle)",
+      "aliases": [
+        "car",
+        "vehicle",
+        "scooter",
+        "motorcycle",
+        "auto",
+        "bike"
+      ],
+      "fine_class": "non_waste_vehicle",
+      "waste_type": "Other",
+      "category": "Not Waste / End-of-Life Vehicle",
+      "india_bin": "Authorized Vehicle Scrappage Center (RVSF)",
+      "recommended_bin": "Registered Vehicle Scrapping Facility",
+      "subtype": "Non-Household Item",
+      "do_steps": [
+        "Motor vehicles are not household bin waste; for end-of-life vehicles, use a government-registered Vehicle Scrapping Facility (RVSF)."
+      ],
+      "dont_steps": [
+        "Do not abandon vehicles on streets or dismantle batteries/oils improperly."
+      ],
+      "recyclable": true,
+      "is_hazardous": false,
+      "india_notes": "Use an authorized Registered Vehicle Scrapping Facility (RVSF) for end-of-life cars and two-wheelers.",
+      "environmental_impact": "Authorized vehicle scrappage safely recovers fluids, batteries, and over 85% of vehicle metals."
     }
   ]
 }
