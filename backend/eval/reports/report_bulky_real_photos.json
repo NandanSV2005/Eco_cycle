@@ -1,0 +1,37 @@
+{
+  "tag": "bulky_real_photos",
+  "data_dir": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\eval_data\\real_photos_test",
+  "total_samples": 6,
+  "answered_samples": 0,
+  "answered_correct": 0,
+  "e2e_accuracy": 0.0,
+  "e2e_accuracy_wilson_95_ci": [
+    0.0,
+    0.3903
+  ],
+  "coverage": 0.0,
+  "coverage_wilson_95_ci": [
+    0.0,
+    0.3903
+  ],
+  "answered_accuracy": 0.0,
+  "answered_accuracy_wilson_95_ci": [
+    0.0,
+    0.0
+  ],
+  "mean_latency_ms": 91.74,
+  "p95_latency_ms": 104.26,
+  "per_class": {
+    "Other": {
+      "precision_answered": 0.0,
+      "recall_answered": 0.0,
+      "f1_answered": 0.0,
+      "answered_support": 0,
+      "total_support": 6,
+      "rejection_rate": 1.0
+    }
+  },
+  "top_20_confident_errors": [],
+  "cv_5fold": null,
+  "confusion_matrix_path": "C:\\Users\\Nandan SV\\Desktop\\wastee\\backend\\eval\\reports\\confusion_matrix_bulky_real_photos.png"
+}

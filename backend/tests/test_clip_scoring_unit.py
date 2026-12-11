@@ -157,3 +157,46 @@ def test_leakage_assertion_blocks_real_world_test():
         if protected_dir.exists():
             with pytest.raises(AssertionError, match="leakage"):
                 assert_no_real_world_leakage([protected_dir])
+
+
+def test_hazard_alert_gating_confident_battery_vs_uncertain_bicycle():
+    from app.services.recycling_guidance import get_recycling_guidance
+
+    clf = LocalCLIPWasteClassifier()
+    fixtures = Path(__file__).resolve().parent / "fixtures" / "images"
+
+    # 1. Confident battery -> red hazard alert MUST be shown, never labeled "Other"
+    batt = clf.classify(fixtures / "test_hazardous_battery.jpg", "batt.jpg")
+    assert batt["waste_type"] == "Hazardous"
+    assert batt["hazard_warning"] is not None
+    assert batt["hazard_warning"]["triggered"] is True
+    assert batt["hazard_warning"].get("label") in ("Hazardous", "E-Waste")
+
+    # 2. Bicycle / uncertain photo -> NEVER trigger red hazard alert
+    bicycle_path = Path(__file__).resolve().parent.parent / "eval" / "custom_photos" / "Other" / "bulky_bicycle.jpg"
+    if bicycle_path.exists():
+        bike_res = clf.classify(bicycle_path, "bulky_bicycle.jpg")
+        hw = bike_res.get("hazard_warning")
+        assert hw is None or hw.get("triggered") is False, f"Uncertain/bicycle should NEVER show red hazard alert: {hw}"
+
+    # 3. Uncertain decision with moderate hazard in top-3 -> mild note only, no red alert
+    best_meta = clf.taxonomy_by_fine["rubber"]
+    fake_top3 = [
+        {"fine_class": "rubber", "confidence": 0.24},
+        {"fine_class": "battery_lithium", "confidence": 0.19},
+        {"fine_class": "aerosol_can", "confidence": 0.16},
+    ]
+    mild = clf._build_hazard_warning(
+        best_meta, fake_top3, best_cat="Other", best_prob=0.24, is_ambiguous=True
+    )
+    assert mild is not None
+    assert mild["triggered"] is False
+    assert "battery or charger" in (mild.get("mild_note") or "").lower()
+
+    # 4. Bulky / Non-household-waste classes exist in taxonomy.json and resolve guidance
+    for fc in ("bulky_bicycle", "bulky_furniture", "bulky_mattress", "bulky_large_appliance", "bulky_tyre", "bulky_sports_equipment", "bulky_toys"):
+        assert fc in clf.taxonomy_by_fine
+        assert clf.taxonomy_by_fine[fc]["top_level_category"] == "Other"
+        g = get_recycling_guidance("Other", is_low_confidence=False, fine_class=fc)
+        assert "bulky" in (g.get("india_bin") or "").lower()
+        assert "kerbside" in " ".join(g.get("precautions") or []).lower() or "bin" in " ".join(g.get("precautions") or []).lower()

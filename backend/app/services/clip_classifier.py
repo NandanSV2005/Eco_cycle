@@ -488,35 +488,73 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         best_meta: Optional[Dict[str, Any]],
         top_3: List[Dict[str, Any]],
         extra_metas: Optional[List[Dict[str, Any]]] = None,
+        best_cat: Optional[str] = None,
+        best_prob: float = 1.0,
+        is_ambiguous: bool = False,
+        is_multiple: bool = False,
     ) -> Optional[Dict[str, Any]]:
-        matched_labels: List[str] = []
-        seen = set()
+        """Gate red hazard alerts strictly to confident top-1 Hazardous / E-Waste predictions.
 
-        def _check_meta(meta: Optional[Dict[str, Any]]) -> None:
+        Never triggers from lower-ranked top-3 candidates and never when Confirmation Required.
+        When uncertain/ambiguous and a hazardous or e-waste candidate has moderate probability (>= 0.15),
+        returns a mild advisory note (triggered=False) for the confirmation card instead of a red banner.
+        """
+        def _label_for(meta: Optional[Dict[str, Any]]) -> Optional[str]:
             if not meta:
-                return
+                return None
             if meta.get("is_hazardous") or meta.get("is_ewaste"):
-                label = meta.get("display_name") or meta.get("fine_class") or "Hazardous Item"
-                if label not in seen:
-                    seen.add(label)
-                    matched_labels.append(label)
-
-        _check_meta(best_meta)
-        for m in (extra_metas or []):
-            _check_meta(m)
-        for cand in top_3:
-            if float(cand.get("confidence", 0.0)) >= self.hazard_top3_prob:
-                _check_meta(self.taxonomy_by_fine.get(cand["fine_class"]))
-
-        if not matched_labels:
+                return meta.get("display_name") or meta.get("fine_class") or "Hazardous Item"
             return None
 
+        # 1. Uncertain / Confirmation Required / Multiple Objects -> NEVER trigger red alert
+        if is_ambiguous or is_multiple:
+            cand_labels: List[str] = []
+            seen = set()
+            for cand in top_3:
+                if float(cand.get("confidence", 0.0)) >= 0.15:
+                    lbl = _label_for(self.taxonomy_by_fine.get(cand.get("fine_class", "")))
+                    if lbl and lbl not in seen:
+                        seen.add(lbl)
+                        cand_labels.append(lbl)
+            for m in (extra_metas or []):
+                lbl = _label_for(m)
+                if lbl and lbl not in seen:
+                    seen.add(lbl)
+                    cand_labels.append(lbl)
+            if not cand_labels:
+                return None
+            return {
+                "triggered": False,
+                "severity": "info",
+                "label": None,
+                "matched_classes": cand_labels,
+                "mild_note": "If this is a battery or charger, take it to e-waste collection.",
+                "message": "If this is a battery or charger, take it to e-waste collection.",
+            }
+
+        # 2. Confident prediction: ONLY trigger if the winning top prediction itself is Hazardous or E-Waste
+        eff_cat = best_cat or (best_meta or {}).get("top_level_category")
+        is_hazard_top = bool(
+            eff_cat in (WasteType.HAZARDOUS.value, WasteType.E_WASTE.value)
+            or (best_meta or {}).get("is_hazardous")
+            or (best_meta or {}).get("is_ewaste")
+        )
+        if not is_hazard_top:
+            return None
+
+        req_thresh = float(self.per_category_thresholds.get(eff_cat or "", 0.22))
+        if best_prob < req_thresh:
+            return None
+
+        top_label = _label_for(best_meta) or eff_cat or "Hazardous Item"
+        alert_title_cat = eff_cat if eff_cat in (WasteType.HAZARDOUS.value, WasteType.E_WASTE.value) else "Hazardous"
         return {
             "triggered": True,
             "severity": "high",
-            "matched_classes": matched_labels,
+            "label": alert_title_cat,
+            "matched_classes": [top_label],
             "message": (
-                f"Safety Alert ({', '.join(matched_labels)}): Potential hazardous or electronic components detected. "
+                f"Safety Alert ({top_label}): Potential hazardous or electronic components detected. "
                 "Do NOT place in ordinary household wet or dry waste bins — use authorized hazardous or e-waste collection."
             ),
         }
@@ -614,7 +652,15 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             is_multiple, detected_objects, extra_metas, detected_categories = self._detect_multiple_objects(pil_img, sims, probs)
         else:
             is_multiple, detected_objects, extra_metas, detected_categories = False, [], [], []
-        hazard_warning = self._build_hazard_warning(best_meta, top_3, extra_metas=extra_metas)
+        hazard_warning = self._build_hazard_warning(
+            best_meta,
+            top_3,
+            extra_metas=extra_metas,
+            best_cat=best_cat,
+            best_prob=best_prob,
+            is_ambiguous=is_ambiguous,
+            is_multiple=is_multiple,
+        )
 
         if is_multiple:
             obj_list = ", ".join(detected_objects)

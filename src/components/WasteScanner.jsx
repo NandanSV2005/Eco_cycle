@@ -686,13 +686,16 @@ export default function WasteScanner({ onNavigateToReport }) {
         {/* Result View */}
         {scanResult && (
           <div style={{ display: 'grid', gap: '1.25rem' }}>
-            {/* Hazard Warning Banner */}
-            {scanResult.hazardWarning?.triggered && (
+            {/* Hazard Warning Banner — strictly gated to confident Hazardous / E-Waste */}
+            {scanResult.hazardWarning?.triggered && !scanResult.isLowConfidence && (
               <div className="ui-alert ui-alert-error" role="alert">
                 <ShieldAlert size={22} style={{ flexShrink: 0, marginTop: 2 }} />
                 <div>
                   <strong style={{ display: 'block', marginBottom: '0.2rem' }}>
-                    Hazard Safety Alert: {scanResult.hazardWarning.label || scanResult.wasteType}
+                    Hazard Safety Alert:{' '}
+                    {scanResult.hazardWarning.label && scanResult.hazardWarning.label !== 'Other'
+                      ? scanResult.hazardWarning.label
+                      : scanResult.hazardWarning.matched_classes?.[0] || 'Hazardous / E-Waste'}
                   </strong>
                   <span>
                     {scanResult.hazardWarning.message ||
@@ -717,25 +720,48 @@ export default function WasteScanner({ onNavigateToReport }) {
                       ? `${scanResult.message || 'Multiple objects appeared in the photo.'} Detected: ${scanResult.detectedObjects.join(', ')}.`
                       : "We're not completely sure what this item is. Please select the correct item below."}
                   </span>
+                  {scanResult.hazardWarning?.mild_note && !scanResult.hazardWarning?.triggered && (
+                    <div
+                      style={{
+                        marginTop: '0.5rem',
+                        fontSize: '0.84rem',
+                        color: 'var(--text-secondary)',
+                        fontWeight: 500,
+                      }}
+                    >
+                      Note: {scanResult.hazardWarning.mild_note}
+                    </div>
+                  )}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
-                    {scanResult.top3.map((pred, i) => {
-                      const label = pred.fine_class || pred.class || pred.label || pred.waste_type || `Option ${i + 1}`;
-                      const title = pred.display_name || label;
-                      return (
-                        <Button
-                          key={`${label}-${i}`}
-                          variant="secondary"
-                          size="sm"
-                          disabled={feedbackSubmitting}
-                          onClick={() => handleConfirmAlternative(label)}
-                        >
-                          Confirm: {title}
-                        </Button>
-                      );
-                    })}
+                    {(() => {
+                      const seenCats = new Set();
+                      const filtered = (scanResult.top3 || []).filter((pred) => {
+                        const prob = Number(pred.confidence ?? 0);
+                        if (prob < 0.12) return false;
+                        const catKey = pred.waste_type || pred.fine_class || 'unknown';
+                        if (seenCats.has(catKey)) return false;
+                        seenCats.add(catKey);
+                        return true;
+                      });
+                      return filtered.map((pred, i) => {
+                        const label = pred.fine_class || pred.class || pred.label || pred.waste_type || `Option ${i + 1}`;
+                        const title = pred.display_name || label;
+                        return (
+                          <Button
+                            key={`${label}-${i}`}
+                            variant="secondary"
+                            size="sm"
+                            disabled={feedbackSubmitting}
+                            onClick={() => handleConfirmAlternative(label)}
+                          >
+                            Confirm: {title}
+                          </Button>
+                        );
+                      });
+                    })()}
                     <Button variant="coral" size="sm" onClick={() => openCorrectionModal()}>
                       <Flag size={14} />
-                      <span>Select from Taxonomy</span>
+                      <span>None of these / something else</span>
                     </Button>
                   </div>
                 </div>

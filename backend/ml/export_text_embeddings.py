@@ -69,6 +69,7 @@ def export_text_embeddings(
         card = json.loads(card_path.read_text(encoding="utf-8"))
         card["prompts_sha256"] = hashlib.sha256(prompts_raw.encode("utf-8")).hexdigest()[:16]
         card["text_embeddings_exported_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        card["classes"] = fine_classes
         card["num_classes"] = len(fine_classes)
         card_path.write_text(json.dumps(card, indent=2), encoding="utf-8")
 

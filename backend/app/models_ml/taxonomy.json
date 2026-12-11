@@ -1206,6 +1206,174 @@
       "environmental_impact": "Preventing cigarette butt littering stops toxic nicotine and tar leachate from poisoning aquatic insects and fish."
     },
     {
+      "fine_class": "bulky_bicycle",
+      "display_name": "Bicycle / Cycle Frame",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": true,
+      "collection_recommended": false,
+      "primary_method": "Reuse, donate, or sell working bicycles first; for broken frames, schedule BBMP Bulky Waste pickup or deliver to an authorized scrap metal dealer.",
+      "action_steps": [
+        "Donate serviceable bicycles to local schools, charities, or cycle repair shops, or sell secondhand.",
+        "If broken beyond repair, remove rubber tyres/tubes and hand the metal frame to an authorized scrap dealer or schedule BBMP Bulky Waste pickup.",
+        "Keep bulky cycles completely out of daily kerbside wet/dry bins."
+      ],
+      "precautions": [
+        "Do not leave bicycles in regular household kerbside waste bins or beside street garbage dumps.",
+        "If it is an e-bike or electric scooter, remove the lithium battery and take it to authorized e-waste collection."
+      ],
+      "environmental_impact": "Donating or recycling steel/aluminium bicycle frames saves high-energy primary metal smelting and extends product life."
+    },
+    {
+      "fine_class": "bulky_furniture",
+      "display_name": "Bulky Furniture (Sofa, Chair, Table)",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "Donate, refurbish, or sell intact furniture first; otherwise schedule municipal Bulky Waste pickup or contact an authorized reuse center.",
+      "action_steps": [
+        "Offer usable sofas, chairs, tables, or shelves for donation, local charity pickup, or resale.",
+        "For broken items, schedule BBMP Bulky Waste pickup rather than placing them in regular bins.",
+        "Separate detachable metal hardware or cushions if requested by the collector."
+      ],
+      "precautions": [
+        "Do not place bulky furniture in kerbside household wet or dry waste bins.",
+        "Never burn treated wood, foam upholstery, or laminated furniture."
+      ],
+      "environmental_impact": "Reusing or properly routing bulky furniture prevents illegal street dumping and reduces landfill volume."
+    },
+    {
+      "fine_class": "bulky_mattress",
+      "display_name": "Mattress / Foam Bedding",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "Donate clean usable mattresses to shelters; for worn-out mattresses, schedule BBMP Bulky Waste pickup or an authorized mattress recycler.",
+      "action_steps": [
+        "Check if clean, dry mattresses can be donated to local shelters or hostels.",
+        "Book a municipal Bulky Waste pickup or authorized recycler for spring/foam mattresses.",
+        "Keep mattresses dry and wrapped if stored outdoors awaiting pickup."
+      ],
+      "precautions": [
+        "Do not dump mattresses beside kerbside bins or open drains.",
+        "Never burn polyurethane foam mattresses — they emit dense toxic smoke."
+      ],
+      "environmental_impact": "Dedicated bulky mattress recovery separates steel springs and foam for industrial reuse instead of clogging landfills."
+    },
+    {
+      "fine_class": "bulky_large_appliance",
+      "display_name": "Large Appliance (Fridge, Washer, AC)",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": true,
+      "is_recyclable": true,
+      "collection_recommended": false,
+      "primary_method": "Sell/trade-in working appliances or schedule pickup with a PRO/authorized e-waste & bulky-appliance dealer (never kerbside bins).",
+      "action_steps": [
+        "Use brand take-back, exchange offers, or donate working refrigerators, washing machines, or ACs.",
+        "For non-working units, book an authorized e-waste/bulky dealer so refrigerants and compressors are safely drained.",
+        "Keep units upright and intact until authorized pickup."
+      ],
+      "precautions": [
+        "Do not put large appliances in kerbside bins or hand to informal scrap dealers who vent CFC/HFC refrigerants.",
+        "Do not cut compressor pipes at home."
+      ],
+      "environmental_impact": "Authorized white-goods recycling captures potent greenhouse refrigerants and recovers steel, copper, and aluminium."
+    },
+    {
+      "fine_class": "bulky_tyre",
+      "display_name": "Vehicle Tyre / Heavy Rubber",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": true,
+      "collection_recommended": false,
+      "primary_method": "Return worn tyres to tyre dealers/retreaders or schedule BBMP Bulky Waste pickup; do not place in kerbside bins.",
+      "action_steps": [
+        "Leave old car, bike, or bicycle tyres with the tyre shop when replacing them.",
+        "Otherwise deliver to an authorized rubber recycler or book Bulky Waste collection.",
+        "Store dry under cover so rainwater cannot pool inside."
+      ],
+      "precautions": [
+        "Do not put tyres in kerbside waste bins or burn them.",
+        "Never leave tyres outdoors where stagnant water breeds mosquitoes."
+      ],
+      "environmental_impact": "Retreading and crumb-rubber recycling keep non-biodegradable tyres out of landfills and prevent toxic tyre fires."
+    },
+    {
+      "fine_class": "bulky_sports_equipment",
+      "display_name": "Sports Equipment (Gym Gear, Bat, Racket)",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "Donate or resell usable sports gear first; for broken bulky gear, schedule BBMP Bulky Waste pickup or scrap metal/wood recovery.",
+      "action_steps": [
+        "Donate intact bats, rackets, balls, or weights to community clubs, schools, or youth centers.",
+        "Separate metal weights/bars for authorized scrap metal recycling.",
+        "Schedule Bulky Waste pickup for oversized or composite broken equipment."
+      ],
+      "precautions": [
+        "Do not place oversized sports gear into regular kerbside household bins.",
+        "Remove batteries from electronic fitness trackers or treadmills before disposal."
+      ],
+      "environmental_impact": "Reusing and separating composite sports equipment keeps durable metals and polymers in circular use."
+    },
+    {
+      "fine_class": "bulky_toys",
+      "display_name": "Large Plastic / Mixed Toys",
+      "top_level_category": "Other",
+      "category": "Bulky / Non-household-waste",
+      "india_bin": "Bulky Waste",
+      "legacy_bin": "Verification Required",
+      "subtype": "Bulky / Non-household-waste",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "Donate or sell clean usable toys first; for broken large toys, remove batteries and route via BBMP Bulky Waste or dry-waste collection.",
+      "action_steps": [
+        "Clean and donate intact toys to schools, orphanages, or community toy libraries.",
+        "Remove all batteries and electronic sound modules before disposal (route batteries to e-waste/hazardous).",
+        "Schedule Bulky Waste pickup for large ride-on toys or playhouses; do not cram into kerbside bins."
+      ],
+      "precautions": [
+        "Never throw battery-operated toys into regular household bins with batteries still inside.",
+        "Do not mix composite multi-material toys into clean PET/HDPE recycling."
+      ],
+      "environmental_impact": "Donating toys extends their lifecycle and prevents mixed-plastic and battery contamination in kerbside streams."
+    },
+    {
       "fine_class": "mixed_unidentifiable",
       "display_name": "Mixed / Unidentifiable Waste",
       "top_level_category": "Other",

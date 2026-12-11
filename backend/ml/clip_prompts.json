@@ -281,6 +281,55 @@
     "scattered smoked cigarette ends on street",
     "used cigarette stub with burnt paper tip"
   ],
+  "bulky_bicycle": [
+    "a complete bicycle, mountain bike, road bike, or cycle frame outdoors or indoors",
+    "a parked two-wheeler pedal bicycle with wheels, handlebars, and chain",
+    "a kids bicycle or discarded rusty bicycle frame",
+    "a commuter bicycle leaning against a wall or fence",
+    "a metal bicycle frame and spoked wheels"
+  ],
+  "bulky_furniture": [
+    "a wooden or upholstered sofa, armchair, dining chair, or office chair",
+    "a wooden table, desk, bookshelf, or wardrobe cabinet",
+    "discarded bulky household furniture placed for pickup",
+    "a broken wooden chair or couch on a floor or pavement",
+    "an old study desk or dining table"
+  ],
+  "bulky_mattress": [
+    "a large foam or spring bed mattress leaning against a wall",
+    "an old discarded mattress or thick quilted bedding pad",
+    "a rolled or flat single or double bed mattress",
+    "a worn-out white or patterned sleeping mattress",
+    "bulky foam mattress bedding"
+  ],
+  "bulky_large_appliance": [
+    "a household refrigerator, freezer, or double-door fridge",
+    "a front-load or top-load washing machine appliance",
+    "a split air conditioner unit, window AC, or large kitchen oven",
+    "a discarded white large home appliance",
+    "an old refrigerator or washing machine awaiting bulky pickup"
+  ],
+  "bulky_tyre": [
+    "a black rubber car tyre, motorcycle tyre, or bicycle tyre",
+    "a stack of worn vehicle rubber tyres",
+    "an old treaded rubber tire lying on the ground",
+    "a discarded scooter or truck rubber tyre",
+    "a heavy black vulcanized rubber vehicle tire"
+  ],
+  "bulky_sports_equipment": [
+    "a cricket bat, tennis racket, badminton racket, or sports ball",
+    "dumbbells, barbell weights, treadmill, or home gym exercise equipment",
+    "a skateboard, helmet, or hockey stick",
+    "discarded bulky sports or fitness gear",
+    "exercise bicycle or gym weight bench"
+  ],
+  "bulky_toys": [
+    "a large plastic kids ride-on toy, tricycle, or toy car",
+    "a pile of colorful plastic children's toys or stuffed plush toys",
+    "a plastic dollhouse, building blocks, or large board game box",
+    "discarded children's outdoor plastic slide or toy truck",
+    "old mixed plastic and fabric kids toys"
+  ],
   "mixed_unidentifiable": [
     "an unrecognizable blurry dark object or heavily soiled mixed garbage pile",
     "blank uniform surface or unreadable close-up texture with no clear item",

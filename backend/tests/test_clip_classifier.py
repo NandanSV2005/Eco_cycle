@@ -157,18 +157,25 @@ def test_clip_hazard_warning_on_hazardous_and_top3():
     assert batt["hazard_warning"] is not None
     assert batt["hazard_warning"]["triggered"] is True
     assert batt["hazard_warning"]["severity"] == "high"
+    assert batt["hazard_warning"].get("label") != "Other"
 
-    # Explicit top-3 hazard helper check when hazardous runner-up >= threshold
+    # Lower-ranked top-3 hazard under a confident non-hazard item must NOT trigger red alert
     best_meta = clf.taxonomy_by_fine["plastic_bottle_pet"]
     fake_top3 = [
         {"fine_class": "plastic_bottle_pet", "confidence": 0.65},
         {"fine_class": "aerosol_can", "confidence": 0.28},
         {"fine_class": "glass_bottle_clear", "confidence": 0.05},
     ]
-    warn = clf._build_hazard_warning(best_meta, fake_top3)
-    assert warn is not None
-    assert warn["triggered"] is True
-    assert any("Aerosol" in c for c in warn["matched_classes"])
+    warn = clf._build_hazard_warning(best_meta, fake_top3, best_cat="Plastic", best_prob=0.65, is_ambiguous=False)
+    assert warn is None
+
+    # Uncertain item with moderate hazard candidate -> mild note (triggered=False), never red alert
+    warn_uncertain = clf._build_hazard_warning(
+        best_meta, fake_top3, best_cat="Other", best_prob=0.24, is_ambiguous=True
+    )
+    assert warn_uncertain is not None
+    assert warn_uncertain["triggered"] is False
+    assert "battery or charger" in (warn_uncertain.get("mild_note") or "").lower()
 
 
 def test_clip_missing_artifacts_returns_503_loudly(client: TestClient, normal_user, tmp_path: Path):
