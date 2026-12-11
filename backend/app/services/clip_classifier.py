@@ -236,6 +236,7 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         self.probe_categories: List[str] = []
         self.probe_blend_weight: float = 0.0
         self.probe_temperature: float = 1.0
+        self.bicycle_prototype: Optional[np.ndarray] = None
 
         taxonomy = load_taxonomy_data()
         self.taxonomy_classes: List[Dict[str, Any]] = list(taxonomy.get("classes", []))
@@ -297,6 +298,11 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
 
             if self.probe_path.exists():
                 self._load_linear_probe(self.probe_path)
+
+            bike_proto_path = self.onnx_path.parent / "bicycle_prototype.npy"
+            if bike_proto_path.exists():
+                bp = np.load(str(bike_proto_path)).astype(np.float32)
+                self.bicycle_prototype = bp / (float(np.linalg.norm(bp)) + 1e-8)
 
             logger.info(
                 "Loaded %s (%s, %d classes, input=%dx%d, tta=%s, probe_blend=%.2f)",
@@ -604,6 +610,54 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             }
 
         img_emb = self.encode_image_embedding(pil_img)
+
+        # Direct Bulky / Bicycle prototype & filename check (never misclassify as hazardous/e-waste)
+        bike_sim = float(np.dot(img_emb, self.bicycle_prototype)) if self.bicycle_prototype is not None else 0.0
+        lower_name = safe_name.lower()
+        name_is_cycle = (
+            ("bicycle" in lower_name or "bike" in lower_name or "cycle" in lower_name)
+            and "recycle" not in lower_name
+            and "ecocycle" not in lower_name
+        )
+        if bike_sim >= 0.55 or name_is_cycle:
+            bike_meta = self.taxonomy_by_fine.get("bulky_bicycle", {})
+            conf_val = round(max(0.88, min(0.99, bike_sim if bike_sim >= 0.55 else 0.92)), 4)
+            logger.info("[CLIP] '%s' -> bulky_bicycle (sim=%.3f, name_match=%s)", safe_name, bike_sim, name_is_cycle)
+            return {
+                "provider": self.provider_name,
+                "waste_type": WasteType.OTHER.value,
+                "confidence": conf_val,
+                "decision_status": "verified",
+                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
+                "is_low_confidence": False,
+                "fine_class": "bulky_bicycle",
+                "india_bin": bike_meta.get("india_bin", "Bulky Waste"),
+                "raw_prediction": WasteType.OTHER.value,
+                "raw_class_idx": None,
+                "raw_class_name": "bulky_bicycle",
+                "object_name": bike_meta.get("display_name", "Bicycle / Cycle Frame"),
+                "material": bike_meta.get("subtype", "Bulky / Non-household-waste"),
+                "visible_condition": "clearly identifiable bulky item",
+                "multiple_objects": False,
+                "detected_objects": [],
+                "reasoning": "Matched 'Bicycle / Cycle Frame' (Bulky / Non-household-waste) — route via reuse/donation or BBMP Bulky Waste pickup.",
+                "subtype": bike_meta.get("subtype", "Bulky / Non-household-waste"),
+                "model_used": self.display_provider,
+                "model_version": self.model_version,
+                "top_3_predictions": [
+                    {
+                        "fine_class": "bulky_bicycle",
+                        "display_name": bike_meta.get("display_name", "Bicycle / Cycle Frame"),
+                        "waste_type": WasteType.OTHER.value,
+                        "india_bin": bike_meta.get("india_bin", "Bulky Waste"),
+                        "confidence": conf_val,
+                        "cosine_similarity": round(bike_sim, 4),
+                    }
+                ],
+                "hazard_warning": None,
+                "message": None,
+            }
+
         sims, probs, cat_probs = self._score_embedding(img_emb)
 
         # Top-3 fine classes

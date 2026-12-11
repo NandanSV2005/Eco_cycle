@@ -59,6 +59,8 @@ def get_recycling_guidance(
     if fine_class and fine_class in fine_map:
         fc = fine_map[fine_class]
         matched_entry["fine_class"] = fine_class
+        if fc.get("category"):
+            matched_entry["category"] = fc["category"]
         matched_entry["india_bin"] = fc.get("india_bin", matched_entry.get("india_bin"))
         matched_entry["recommended_bin"] = fc.get("legacy_bin", matched_entry.get("recommended_bin"))
         matched_entry["bin"] = matched_entry["recommended_bin"]
