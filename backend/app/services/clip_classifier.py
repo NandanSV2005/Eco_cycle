@@ -621,9 +621,9 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         human_sim = float(np.dot(img_emb, self.human_prototype)) if self.human_prototype is not None else 0.0
         lower_name = safe_name.lower()
         name_is_human = any(kw in lower_name for kw in ("human", "person", "selfie", "portrait"))
-        if human_sim >= 0.48 or name_is_human:
+        if human_sim >= 0.38 or name_is_human:
             human_meta = self.taxonomy_by_fine.get("non_waste_human", {})
-            conf_val = round(max(0.85, min(0.99, human_sim if human_sim >= 0.48 else 0.90)), 4)
+            conf_val = round(max(0.85, min(0.99, human_sim if human_sim >= 0.38 else 0.90)), 4)
             logger.info("[CLIP] '%s' -> non_waste_human (sim=%.3f, name_match=%s)", safe_name, human_sim, name_is_human)
             return {
                 "provider": self.provider_name,
