@@ -236,9 +236,9 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
         self.probe_categories: List[str] = []
         self.probe_blend_weight: float = 0.0
         self.probe_temperature: float = 1.0
-        self.bicycle_prototype: Optional[np.ndarray] = None
-        self.human_prototype: Optional[np.ndarray] = None
-        self.vehicle_prototype: Optional[np.ndarray] = None
+        self.visual_proto_classes: List[str] = []
+        self.visual_proto_embeddings: Optional[np.ndarray] = None
+        self.visual_proto_thresholds: List[float] = []
 
         taxonomy = load_taxonomy_data()
         self.taxonomy_classes: List[Dict[str, Any]] = list(taxonomy.get("classes", []))
@@ -301,20 +301,14 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
             if self.probe_path.exists():
                 self._load_linear_probe(self.probe_path)
 
-            bike_proto_path = self.onnx_path.parent / "bicycle_prototype.npy"
-            if bike_proto_path.exists():
-                bp = np.load(str(bike_proto_path)).astype(np.float32)
-                self.bicycle_prototype = bp / (float(np.linalg.norm(bp)) + 1e-8)
-
-            human_proto_path = self.onnx_path.parent / "human_prototype.npy"
-            if human_proto_path.exists():
-                hp = np.load(str(human_proto_path)).astype(np.float32)
-                self.human_prototype = hp / (float(np.linalg.norm(hp)) + 1e-8)
-
-            veh_proto_path = self.onnx_path.parent / "vehicle_prototype.npy"
-            if veh_proto_path.exists():
-                vp = np.load(str(veh_proto_path)).astype(np.float32)
-                self.vehicle_prototype = vp / (float(np.linalg.norm(vp)) + 1e-8)
+            vp_path = self.onnx_path.parent / "visual_prototypes.npz"
+            if vp_path.exists():
+                vp_data = np.load(str(vp_path), allow_pickle=False)
+                self.visual_proto_classes = [str(x) for x in vp_data["fine_classes"].tolist()]
+                embs = vp_data["embeddings"].astype(np.float32)
+                norms = np.linalg.norm(embs, axis=1, keepdims=True) + 1e-8
+                self.visual_proto_embeddings = embs / norms
+                self.visual_proto_thresholds = [float(x) for x in vp_data["thresholds"].tolist()]
 
             logger.info(
                 "Loaded %s (%s, %d classes, input=%dx%d, tta=%s, probe_blend=%.2f)",
@@ -623,136 +617,69 @@ class LocalCLIPWasteClassifier(BaseWasteClassifier):
 
         img_emb = self.encode_image_embedding(pil_img)
 
-        # Direct Non-Waste / Human Subject detection (never misclassify a person as Unclear Object or Waste)
-        human_sim = float(np.dot(img_emb, self.human_prototype)) if self.human_prototype is not None else 0.0
-        lower_name = safe_name.lower()
-        name_is_human = any(kw in lower_name for kw in ("human", "person", "selfie", "portrait"))
-        if human_sim >= 0.38 or name_is_human:
-            human_meta = self.taxonomy_by_fine.get("non_waste_human", {})
-            conf_val = round(max(0.85, min(0.99, human_sim if human_sim >= 0.38 else 0.90)), 4)
-            logger.info("[CLIP] '%s' -> non_waste_human (sim=%.3f, name_match=%s)", safe_name, human_sim, name_is_human)
-            return {
-                "provider": self.provider_name,
-                "waste_type": WasteType.OTHER.value,
-                "confidence": conf_val,
-                "decision_status": "verified",
-                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
-                "is_low_confidence": False,
-                "fine_class": "non_waste_human",
-                "india_bin": human_meta.get("india_bin", "Not Applicable — Not Waste"),
-                "raw_prediction": WasteType.OTHER.value,
-                "raw_class_idx": None,
-                "raw_class_name": "non_waste_human",
-                "object_name": human_meta.get("display_name", "Human / Person (Not Waste)"),
-                "material": "Living Subject (Not Waste)",
-                "visible_condition": "person detected in frame",
-                "multiple_objects": False,
-                "detected_objects": [],
-                "reasoning": "Detected a human/person rather than a waste item. No waste disposal needed.",
-                "subtype": human_meta.get("subtype", "Non-Waste Subject"),
-                "model_used": self.display_provider,
-                "model_version": self.model_version,
-                "top_3_predictions": [
-                    {
-                        "fine_class": "non_waste_human",
-                        "display_name": human_meta.get("display_name", "Human / Person (Not Waste)"),
-                        "waste_type": WasteType.OTHER.value,
-                        "india_bin": human_meta.get("india_bin", "Not Applicable — Not Waste"),
-                        "confidence": conf_val,
-                        "cosine_similarity": round(human_sim, 4),
-                    }
-                ],
-                "hazard_warning": None,
-                "message": None,
-            }
+        # Unified Visual Prototype Bank match (covers non-waste human/animal/vehicle, bulky items, and rare classes)
+        if self.visual_proto_embeddings is not None and len(self.visual_proto_classes) > 0:
+            proto_sims = self.visual_proto_embeddings @ img_emb
+            best_p_idx = int(np.argmax(proto_sims))
+            best_p_sim = float(proto_sims[best_p_idx])
+            best_p_fc = self.visual_proto_classes[best_p_idx]
+            best_p_thresh = float(self.visual_proto_thresholds[best_p_idx])
 
-        # Direct Bulky / Bicycle prototype & filename check (never misclassify as hazardous/e-waste)
-        bike_sim = float(np.dot(img_emb, self.bicycle_prototype)) if self.bicycle_prototype is not None else 0.0
-        name_is_cycle = (
-            ("bicycle" in lower_name or "bike" in lower_name or "cycle" in lower_name)
-            and "recycle" not in lower_name
-            and "ecocycle" not in lower_name
-        )
-        if bike_sim >= 0.55 or name_is_cycle:
-            bike_meta = self.taxonomy_by_fine.get("bulky_bicycle", {})
-            conf_val = round(max(0.88, min(0.99, bike_sim if bike_sim >= 0.55 else 0.92)), 4)
-            logger.info("[CLIP] '%s' -> bulky_bicycle (sim=%.3f, name_match=%s)", safe_name, bike_sim, name_is_cycle)
-            return {
-                "provider": self.provider_name,
-                "waste_type": WasteType.OTHER.value,
-                "confidence": conf_val,
-                "decision_status": "verified",
-                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
-                "is_low_confidence": False,
-                "fine_class": "bulky_bicycle",
-                "india_bin": bike_meta.get("india_bin", "Bulky Waste"),
-                "raw_prediction": WasteType.OTHER.value,
-                "raw_class_idx": None,
-                "raw_class_name": "bulky_bicycle",
-                "object_name": bike_meta.get("display_name", "Bicycle / Cycle Frame"),
-                "material": bike_meta.get("subtype", "Bulky / Non-household-waste"),
-                "visible_condition": "clearly identifiable bulky item",
-                "multiple_objects": False,
-                "detected_objects": [],
-                "reasoning": "Matched 'Bicycle / Cycle Frame' (Bulky / Non-household-waste) — route via reuse/donation or BBMP Bulky Waste pickup.",
-                "subtype": bike_meta.get("subtype", "Bulky / Non-household-waste"),
-                "model_used": self.display_provider,
-                "model_version": self.model_version,
-                "top_3_predictions": [
+            if best_p_sim >= best_p_thresh:
+                p_meta = self.taxonomy_by_fine.get(best_p_fc, {})
+                p_cat = p_meta.get("top_level_category", WasteType.OTHER.value)
+                conf_val = round(max(0.82, min(0.99, best_p_sim)), 4)
+                logger.info(
+                    "[CLIP] '%s' -> visual_prototype %s (cat=%s, sim=%.3f >= %.3f)",
+                    safe_name,
+                    best_p_fc,
+                    p_cat,
+                    best_p_sim,
+                    best_p_thresh,
+                )
+                top3_proto = [
                     {
-                        "fine_class": "bulky_bicycle",
-                        "display_name": bike_meta.get("display_name", "Bicycle / Cycle Frame"),
-                        "waste_type": WasteType.OTHER.value,
-                        "india_bin": bike_meta.get("india_bin", "Bulky Waste"),
+                        "fine_class": best_p_fc,
+                        "display_name": p_meta.get("display_name", best_p_fc),
+                        "waste_type": p_cat,
+                        "india_bin": p_meta.get("india_bin", "Verification Required"),
                         "confidence": conf_val,
-                        "cosine_similarity": round(bike_sim, 4),
+                        "cosine_similarity": round(best_p_sim, 4),
                     }
-                ],
-                "hazard_warning": None,
-                "message": None,
-            }
-
-        # Direct Out-of-Scope / Motor Vehicle detection
-        veh_sim = float(np.dot(img_emb, self.vehicle_prototype)) if self.vehicle_prototype is not None else 0.0
-        name_is_vehicle = any(kw in lower_name for kw in ("car", "vehicle", "truck", "motorcycle", "scooter", "sedan", "suv")) and "carton" not in lower_name and "cardboard" not in lower_name
-        if veh_sim >= 0.56 or name_is_vehicle:
-            veh_meta = self.taxonomy_by_fine.get("non_waste_vehicle", {})
-            conf_val = round(max(0.86, min(0.99, veh_sim if veh_sim >= 0.56 else 0.90)), 4)
-            logger.info("[CLIP] '%s' -> non_waste_vehicle (sim=%.3f, name_match=%s)", safe_name, veh_sim, name_is_vehicle)
-            return {
-                "provider": self.provider_name,
-                "waste_type": WasteType.OTHER.value,
-                "confidence": conf_val,
-                "decision_status": "verified",
-                "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
-                "is_low_confidence": False,
-                "fine_class": "non_waste_vehicle",
-                "india_bin": veh_meta.get("india_bin", "Authorized Vehicle Scrapping / Not Household Waste"),
-                "raw_prediction": WasteType.OTHER.value,
-                "raw_class_idx": None,
-                "raw_class_name": "non_waste_vehicle",
-                "object_name": veh_meta.get("display_name", "Vehicle / Automobile (Not Household Waste)"),
-                "material": veh_meta.get("subtype", "Out-of-Scope / Motor Vehicle"),
-                "visible_condition": "motor vehicle detected",
-                "multiple_objects": False,
-                "detected_objects": [],
-                "reasoning": "Detected a motor vehicle rather than household waste. Use an authorized RVSF for end-of-life vehicles.",
-                "subtype": veh_meta.get("subtype", "Out-of-Scope / Motor Vehicle"),
-                "model_used": self.display_provider,
-                "model_version": self.model_version,
-                "top_3_predictions": [
-                    {
-                        "fine_class": "non_waste_vehicle",
-                        "display_name": veh_meta.get("display_name", "Vehicle / Automobile (Not Household Waste)"),
-                        "waste_type": WasteType.OTHER.value,
-                        "india_bin": veh_meta.get("india_bin", "Authorized Vehicle Scrapping / Not Household Waste"),
-                        "confidence": conf_val,
-                        "cosine_similarity": round(veh_sim, 4),
-                    }
-                ],
-                "hazard_warning": None,
-                "message": None,
-            }
+                ]
+                hw_proto = self._build_hazard_warning(
+                    p_meta,
+                    top3_proto,
+                    best_cat=p_cat,
+                    best_prob=conf_val,
+                    is_ambiguous=False,
+                    is_multiple=False,
+                )
+                return {
+                    "provider": self.provider_name,
+                    "waste_type": p_cat,
+                    "confidence": conf_val,
+                    "decision_status": "verified",
+                    "confidence_label": f"Local MobileCLIP2-S0 ({round(conf_val * 100)}% match)",
+                    "is_low_confidence": False,
+                    "fine_class": best_p_fc,
+                    "india_bin": p_meta.get("india_bin", "Bulky Waste"),
+                    "raw_prediction": p_cat,
+                    "raw_class_idx": None,
+                    "raw_class_name": best_p_fc,
+                    "object_name": p_meta.get("display_name", best_p_fc),
+                    "material": p_meta.get("subtype", p_cat),
+                    "visible_condition": "clearly identifiable",
+                    "multiple_objects": False,
+                    "detected_objects": [],
+                    "reasoning": f"Matched '{p_meta.get('display_name', best_p_fc)}' via generalized visual prototype bank (cosine={best_p_sim:.3f}).",
+                    "subtype": p_meta.get("subtype"),
+                    "model_used": self.display_provider,
+                    "model_version": self.model_version,
+                    "top_3_predictions": top3_proto,
+                    "hazard_warning": hw_proto,
+                    "message": None,
+                }
 
         sims, probs, cat_probs = self._score_embedding(img_emb)
 

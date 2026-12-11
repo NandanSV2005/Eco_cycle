@@ -1374,6 +1374,28 @@
       "environmental_impact": "Donating toys extends their lifecycle and prevents mixed-plastic and battery contamination in kerbside streams."
     },
     {
+      "fine_class": "non_waste_animal",
+      "display_name": "Animal / Pet (Not Waste)",
+      "top_level_category": "Other",
+      "category": "Not Waste / Living Subject",
+      "india_bin": "Not Applicable — Not Waste",
+      "legacy_bin": "Not Waste",
+      "subtype": "Non-Waste Subject",
+      "is_hazardous": false,
+      "is_ewaste": false,
+      "is_recyclable": false,
+      "collection_recommended": false,
+      "primary_method": "No waste item detected — this photo shows an animal or pet rather than a waste item. Please scan a waste object instead.",
+      "action_steps": [
+        "Point the camera at a discardable waste item instead of a living animal or pet.",
+        "Place the waste item on a plain surface with good lighting."
+      ],
+      "precautions": [
+        "Do not submit photos of pets or animals for waste collection."
+      ],
+      "environmental_impact": "Accurate waste-only scans keep municipal collection queues focused on real waste."
+    },
+    {
       "fine_class": "non_waste_vehicle",
       "display_name": "Vehicle / Automobile (Not Household Waste)",
       "top_level_category": "Other",
