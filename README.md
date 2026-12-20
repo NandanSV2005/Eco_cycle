@@ -1,13 +1,13 @@
 # Smart AI Assistant for Waste Disposal Guidance (EcoCycle)
 
-A full-stack web application helping citizens and municipal authorities identify, segregate, report, and manage solid waste responsibly using **MobileCLIP2-S0 (Local Offline ONNX)** paired with EcoCycle's canonical taxonomy, a 333-item India BBMP-aligned disposal knowledge base, and an administrative dispatch & analytics suite.
+A full-stack web application helping citizens and municipal authorities identify, segregate, report, and manage solid waste responsibly using **MobileCLIP2-S0 (Local Offline ONNX)** paired with EcoCycle's canonical taxonomy, a **348-item** India BBMP-aligned disposal knowledge base, a unified visual prototype bank for bulky/non-waste items, and an administrative dispatch & analytics suite.
 
 ---
 
 ## 1. Project Overview
 
 **EcoCycle** bridges citizens and municipal sanitation operations:
-- **Citizens** upload or snap photos of waste items. **MobileCLIP2-S0 (Local ONNX)** identifies objects 100% offline using a Vision ONNX encoder and precomputed 41-class text embeddings (requiring only `onnxruntime`, `numpy`, and `Pillow` — zero API keys, zero PyTorch at runtime). EcoCycle's backend deterministically maps the result through [`taxonomy.json`](backend/app/models_ml/taxonomy.json) into fine-grained classes and top-level streams (`Organic`, `Plastic`, `Paper`, `Glass`, `Metal`, `E-Waste`, `Hazardous`, `Other`) with India BBMP bin placement (`Wet`, `Dry Recyclable`, `Sanitary`, `E-Waste`, `Hazardous`, `Reject-to-Landfill`), enriches guidance from a **333-item** disposal knowledge base (also searchable by name without a photo), lets citizens flag misclassifications, and supports GPS-pinned pickup requests.
+- **Citizens** upload or snap photos of waste items. **MobileCLIP2-S0 (Local ONNX)** identifies objects 100% offline using a Vision ONNX encoder, precomputed text embeddings, a calibrated numpy-only linear probe (`clip_linear_probe.npz`), and a unified visual prototype bank (`visual_prototypes.npz`) (requiring only `onnxruntime`, `numpy`, and `Pillow` — zero API keys, zero PyTorch at runtime). EcoCycle's backend deterministically maps the result through [`taxonomy.json`](backend/app/models_ml/taxonomy.json) into fine-grained classes and top-level streams (`Organic`, `Plastic`, `Paper`, `Glass`, `Metal`, `E-Waste`, `Hazardous`, `Other`) with India BBMP bin placement (`Wet`, `Dry Recyclable`, `Sanitary`, `E-Waste`, `Hazardous`, `Reject-to-Landfill`), enriches guidance from a **348-item** disposal knowledge base (with category-diverse search by item name without a photo), lets citizens flag misclassifications, and supports GPS-pinned pickup requests.
 - **Municipal Administrators** sign in at `#admin-login` to access a dedicated Operations Suite: Overview KPIs & charts, Collection Requests dispatch queue with strict state transitions + CSV export, Waste Reports audit, real OpenStreetMap Geospatial Map (Leaflet), Waste & Feedback Analytics, User Role/Activation governance, Feedback review & export, and an immutable Audit Log.
 
 ---
@@ -51,9 +51,38 @@ A full-stack web application helping citizens and municipal authorities identify
 
 ---
 
-## 4. Quick Setup (Local Development)
+## 4. Running on Localhost (Step-by-Step)
 
-### Backend Setup
+Open **two terminals** (one for the FastAPI backend, one for the React/Vite frontend).
+
+### Prerequisites
+- **Python 3.10+**
+- **Node.js 18+** & **npm**
+
+### Clone the Repository
+```bash
+git clone https://github.com/NandanSV2005/Eco_cycle.git
+cd Eco_cycle
+```
+
+### Terminal 1 — Backend (FastAPI + MobileCLIP2-S0 ONNX)
+
+#### Windows (PowerShell)
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+Copy-Item .env.example .env
+# Edit backend/.env if needed (AI_PROVIDER="clip" works 100% offline with no API key)
+
+alembic upgrade head
+python -m app.seed_admin
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+#### macOS / Linux (Bash)
 ```bash
 cd backend
 python3 -m venv .venv
@@ -61,23 +90,36 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env
-# Edit backend/.env to set:
-#   JWT_SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
-#   AI_PROVIDER="clip" (runs 100% offline with MobileCLIP2-S0; no API keys needed)
+# Edit backend/.env if needed (AI_PROVIDER="clip" works 100% offline with no API key)
 
 alembic upgrade head
 python -m app.seed_admin
-uvicorn app.main:app --reload --port 8000 --host 127.0.0.1
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### Frontend Setup
-```bash
+### Terminal 2 — Frontend (React 18 + Vite)
+
+#### Windows (PowerShell)
+```powershell
 npm install
-cp .env.example .env   # Set VITE_API_URL=http://localhost:8000
+Copy-Item .env.example .env   # Ensure VITE_API_URL=http://127.0.0.1:8000 (or http://localhost:8000)
 npm run dev
 ```
 
-Visit `http://localhost:5173` (or `:3000`) for Citizen access and `#admin-login` for Administrator sign-in.
+#### macOS / Linux (Bash)
+```bash
+npm install
+cp .env.example .env   # Ensure VITE_API_URL=http://127.0.0.1:8000 (or http://localhost:8000)
+npm run dev
+```
+
+### Localhost URLs
+| Service | URL |
+|---|---|
+| **Citizen Web App** | `http://localhost:5173` |
+| **Administrator Login** | `http://localhost:5173/#admin-login` |
+| **Backend API Docs (Swagger)** | `http://127.0.0.1:8000/docs` |
+| **Health Check** | `http://127.0.0.1:8000/api/health` |
 
 ---
 
