@@ -881,8 +881,8 @@ export default function WasteScanner({ onNavigateToReport }) {
                       <Flag size={14} />
                       <span>None of these / something else</span>
                     </Button>
-                    <Button variant="secondary" size="sm" onClick={handleClearImage}>
-                      <RotateCcw size={14} />
+                    <Button variant="secondary" size="sm" onClick={handleReset}>
+                      <RefreshCw size={14} />
                       <span>Retake / Upload Another</span>
                     </Button>
                   </div>
