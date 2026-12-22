@@ -36,10 +36,24 @@ def get_recycling_guidance(
 
     if is_low_confidence:
         guidance = dict(top_guidance.get(WasteType.OTHER.value, {}))
-        guidance["category"] = "Unidentified / Other"
+        guidance["category"] = "Unidentified / Verification Required"
         guidance["recommended_bin"] = "Verification Required"
         guidance["bin"] = "Verification Required"
-        guidance.setdefault("india_bin", "Reject-to-Landfill")
+        guidance["india_bin"] = "Verification Required"
+        guidance["primary_method"] = (
+            "We could not confidently identify this item from the photo. Inspect it for a "
+            "recycling symbol (PET #1, HDPE #2, PAP, ALU), search by item name above, or "
+            "select the category below before disposing."
+        )
+        guidance["india_notes"] = (
+            "BBMP Rule: Never put unidentified items in the Green (Wet/Organic) bin — "
+            "contamination spoils compost. Confirm the material first, or place confirmed "
+            "non-recyclable residue in Reject/Dry Residual waste."
+        )
+        guidance["environmental_impact"] = (
+            "Verifying before tossing prevents contamination of clean dry recyclables and "
+            "wet organic compost."
+        )
         return guidance
 
     normalized_type = (waste_type or "").strip()

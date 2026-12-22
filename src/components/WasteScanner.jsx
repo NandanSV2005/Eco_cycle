@@ -823,7 +823,7 @@ export default function WasteScanner({ onNavigateToReport }) {
                   <span>
                     {scanResult.multipleObjects && scanResult.detectedObjects.length > 0
                       ? `${scanResult.message || 'Multiple objects appeared in the photo.'} Detected: ${scanResult.detectedObjects.join(', ')}.`
-                      : "We're not completely sure what this item is. Please select the correct item below."}
+                      : (scanResult.message || "We're not completely sure what this item is. Please select the correct item below, search by name above, or retake a clearer close-up photo.")}
                   </span>
                   {scanResult.hazardWarning?.mild_note && !scanResult.hazardWarning?.triggered && (
                     <div
@@ -848,25 +848,42 @@ export default function WasteScanner({ onNavigateToReport }) {
                         seenCats.add(catKey);
                         return true;
                       });
-                      return filtered.map((pred, i) => {
-                        const label = pred.fine_class || pred.class || pred.label || pred.waste_type || `Option ${i + 1}`;
-                        const title = pred.display_name || label;
-                        return (
-                          <Button
-                            key={`${label}-${i}`}
-                            variant="secondary"
-                            size="sm"
-                            disabled={feedbackSubmitting}
-                            onClick={() => handleConfirmAlternative(label)}
-                          >
-                            Confirm: {title}
-                          </Button>
-                        );
-                      });
+                      if (filtered.length > 0) {
+                        return filtered.map((pred, i) => {
+                          const label = pred.fine_class || pred.class || pred.label || pred.waste_type || `Option ${i + 1}`;
+                          const title = pred.display_name || label;
+                          return (
+                            <Button
+                              key={`${label}-${i}`}
+                              variant="secondary"
+                              size="sm"
+                              disabled={feedbackSubmitting}
+                              onClick={() => handleConfirmAlternative(label)}
+                            >
+                              Confirm: {title}
+                            </Button>
+                          );
+                        });
+                      }
+                      return ['Plastic', 'Paper', 'Glass', 'Metal', 'Organic', 'E-Waste', 'Hazardous'].map((cat) => (
+                        <Button
+                          key={cat}
+                          variant="secondary"
+                          size="sm"
+                          disabled={feedbackSubmitting}
+                          onClick={() => handleConfirmAlternative(cat)}
+                        >
+                          Select: {cat}
+                        </Button>
+                      ));
                     })()}
                     <Button variant="coral" size="sm" onClick={() => openCorrectionModal()}>
                       <Flag size={14} />
                       <span>None of these / something else</span>
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={handleClearImage}>
+                      <RotateCcw size={14} />
+                      <span>Retake / Upload Another</span>
                     </Button>
                   </div>
                 </div>
